@@ -1,4 +1,4 @@
-name: Build Self-Contained Offline HTML
+name: Build Self-Contained Offline Bundle
 
 on:
   push:
@@ -11,40 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Embed JSZip and ExcelJS as Data URIs for Offline Execution
+      - name: Assemble Offline Folder Bundle
         run: |
           mkdir -p dist
-          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
-          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
+          cp browser-js/index.html dist/KarzaConsolidator.html
+          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o dist/jszip.min.js
+          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o dist/exceljs.min.js
+          ls -lh dist/
 
-          python3 - << 'EOF'
-          import base64
-
-          with open("browser-js/index.html", "r", encoding="utf-8") as f:
-              html = f.read()
-          with open("jszip.min.js", "rb") as f:
-              jszip_b64 = base64.b64encode(f.read()).decode("ascii")
-          with open("exceljs.min.js", "rb") as f:
-              exceljs_b64 = base64.b64encode(f.read()).decode("ascii")
-
-          src_jszip = 'src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"'
-          src_exceljs = 'src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"'
-
-          assert src_jszip in html, "JSZip src attribute not found in browser-js/index.html"
-          assert src_exceljs in html, "ExcelJS src attribute not found in browser-js/index.html"
-
-          html = html.replace(src_jszip, f'src="data:text/javascript;base64,{jszip_b64}"', 1)
-          html = html.replace(src_exceljs, f'src="data:text/javascript;base64,{exceljs_b64}"', 1)
-
-          assert len(html) > 1_200_000, f"Bundled HTML unexpectedly small: {len(html)} bytes"
-
-          with open("dist/KarzaConsolidator.html", "w", encoding="utf-8") as f:
-              f.write(html)
-          print(f"Successfully built dist/KarzaConsolidator.html ({len(html):,} bytes)")
-          EOF
-
-      - name: Upload Single-File Offline Bundle
+      - name: Upload Offline Bundle Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KarzaConsolidator-Offline
-          path: dist/KarzaConsolidator.html
+          path: dist/
