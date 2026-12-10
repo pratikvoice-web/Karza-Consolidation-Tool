@@ -14,25 +14,25 @@ jobs:
       - name: Inline JSZip and ExcelJS for 100% Offline Execution
         run: |
           mkdir -p dist
-          curl -sSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
-          curl -sSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
+          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
+          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
 
           python3 - << 'EOF'
           with open("browser-js/index.html", "r", encoding="utf-8") as f:
               html = f.read()
           with open("jszip.min.js", "r", encoding="utf-8") as f:
-              jszip = f.read()
+              jszip = f.read().replace("</script>", "<\\/script>").replace("</SCRIPT>", "<\\/SCRIPT>")
           with open("exceljs.min.js", "r", encoding="utf-8") as f:
-              exceljs = f.read()
+              exceljs = f.read().replace("</script>", "<\\/script>").replace("</SCRIPT>", "<\\/SCRIPT>")
 
-          html = html.replace(
-              '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>',
-              f'<script>\n{jszip}\n</script>'
-          )
-          html = html.replace(
-              '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>',
-              f'<script>\n{exceljs}\n</script>'
-          )
+          target_jszip = '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>'
+          target_exceljs = '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>'
+
+          assert target_jszip in html, "JSZip script tag not found in index.html"
+          assert target_exceljs in html, "ExcelJS script tag not found in index.html"
+
+          html = html.replace(target_jszip, f'<script>\n{jszip}\n</script>')
+          html = html.replace(target_exceljs, f'<script>\n{exceljs}\n</script>')
 
           with open("dist/KarzaConsolidator.html", "w", encoding="utf-8") as f:
               f.write(html)
