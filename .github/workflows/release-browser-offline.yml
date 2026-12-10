@@ -1,0 +1,69 @@
+name: Release Offline Browser Edition
+
+on:
+  push:
+    tags:
+      - 'browser-v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. browser-v1.0.0)'
+        required: true
+        default: 'browser-v1.0.0'
+      release_title:
+        description: 'Release title'
+        required: true
+        default: 'Karza GST Master Consolidator — Offline Browser Edition v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inline JSZip and ExcelJS into Single-File HTML
+        run: |
+          mkdir -p dist
+          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
+          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
+
+          python3 - << 'EOF'
+          import re
+
+          def escape_for_html_script(js_text: str) -> str:
+              js_text = re.sub(r'</script', r'\\x3C/script', js_text, flags=re.IGNORECASE)
+              js_text = js_text.replace('<!--', r'\\x3C!--')
+              return js_text
+
+          with open("browser-js/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          with open("jszip.min.js", "r", encoding="utf-8") as f:
+              jszip = escape_for_html_script(f.read())
+          with open("exceljs.min.js", "r", encoding="utf-8") as f:
+              exceljs = escape_for_html_script(f.read())
+
+          tag_jszip = '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>'
+          tag_exceljs = '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>'
+
+          assert tag_jszip in html, "JSZip script tag missing in browser-js/index.html"
+          assert tag_exceljs in html, "ExcelJS script tag missing in browser-js/index.html"
+
+          html = html.replace(tag_jszip, f'<script>\n{jszip}\n</script>', 1)
+          html = html.replace(tag_exceljs, f'<script>\n{exceljs}\n</script>', 1)
+
+          with open("dist/KarzaConsolidator.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print(f"Built dist/KarzaConsolidator.html ({len(html):,} bytes)")
+          EOF
+
+      - name: Create GitHub Release and Attach KarzaConsolidator.html
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: ${{ github.event.inputs.release_title || format('Karza GST Master Consolidator — Offline Browser ({0})', github.ref_name) }}
+          target_commitish: browser-offline-prototype
+          files: dist/KarzaConsolidator.html
+          generate_release_notes: true
