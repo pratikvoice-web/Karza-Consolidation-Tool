@@ -1,4 +1,4 @@
-name: Build Self-Contained Offline Bundle
+name: Build Self-Contained Offline HTML
 
 on:
   push:
@@ -11,16 +11,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Assemble Offline Folder Bundle
+      - name: Inline JSZip and ExcelJS (Exact PoC Bundling)
         run: |
           mkdir -p dist
-          cp browser-js/index.html dist/KarzaConsolidator.html
-          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o dist/jszip.min.js
-          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o dist/exceljs.min.js
-          ls -lh dist/
+          curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
+          curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
 
-      - name: Upload Offline Bundle Artifact
+          python3 - << 'EOF'
+          with open("browser-js/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          with open("jszip.min.js", "r", encoding="utf-8") as f:
+              jszip = f.read()
+          with open("exceljs.min.js", "r", encoding="utf-8") as f:
+              exceljs = f.read()
+
+          tag_jszip = '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>'
+          tag_exceljs = '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>'
+
+          assert tag_jszip in html, "JSZip script tag missing in browser-js/index.html"
+          assert tag_exceljs in html, "ExcelJS script tag missing in browser-js/index.html"
+
+          html = html.replace(tag_jszip, f'<script>\n{jszip}\n</script>', 1)
+          html = html.replace(tag_exceljs, f'<script>\n{exceljs}\n</script>', 1)
+
+          assert len(html) > 1_000_000, f"Bundled HTML unexpectedly small: {len(html)} bytes"
+
+          with open("dist/KarzaConsolidator.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print(f"Successfully built dist/KarzaConsolidator.html ({len(html):,} bytes)")
+          EOF
+
+      - name: Upload Single-File Offline Bundle
         uses: actions/upload-artifact@v4
         with:
           name: KarzaConsolidator-Offline
-          path: dist/
+          path: dist/KarzaConsolidator.html
