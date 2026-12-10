@@ -27,14 +27,20 @@ jobs:
           with open("exceljs.min.js", "rb") as f:
               exceljs_b64 = base64.b64encode(f.read()).decode("ascii")
 
-          assert 'const BUNDLED_JSZIP_B64 = "";' in html, "JSZip placeholder missing"
-          assert 'const BUNDLED_EXCELJS_B64 = "";' in html, "ExcelJS placeholder missing"
+          placeholder_zip = 'const BUNDLED_JSZIP_B64 = "";'
+          placeholder_excel = 'const BUNDLED_EXCELJS_B64 = "";'
 
-          html = html.replace('const BUNDLED_JSZIP_B64 = "";', f'const BUNDLED_JSZIP_B64 = "{jszip_b64}";')
-          html = html.replace('const BUNDLED_EXCELJS_B64 = "";', f'const BUNDLED_EXCELJS_B64 = "{exceljs_b64}";')
+          assert placeholder_zip in html, "JSZip placeholder not found in browser-js/index.html"
+          assert placeholder_excel in html, "ExcelJS placeholder not found in browser-js/index.html"
+
+          html = html.replace(placeholder_zip, f'const BUNDLED_JSZIP_B64 = "{jszip_b64}";', 1)
+          html = html.replace(placeholder_excel, f'const BUNDLED_EXCELJS_B64 = "{exceljs_b64}";', 1)
+
+          assert len(html) > 1_500_000, f"Bundled HTML unexpectedly small: {len(html)} bytes"
 
           with open("dist/KarzaConsolidator.html", "w", encoding="utf-8") as f:
               f.write(html)
+          print(f"Successfully built dist/KarzaConsolidator.html ({len(html):,} bytes)")
           EOF
 
       - name: Upload Single-File Offline Bundle
