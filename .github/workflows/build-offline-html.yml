@@ -1,4 +1,4 @@
-name: Build Self-Contained Offline HTML
+\name: Build Self-Contained Offline HTML
 
 on:
   push:
@@ -11,19 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inline JSZip and ExcelJS for Offline Execution
+      - name: Inline JSZip and ExcelJS Safely for Offline Execution
         run: |
           mkdir -p dist
           curl -fSSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
           curl -fSSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
 
           python3 - << 'EOF'
+          import re
+
+          def escape_for_html_script(js_text: str) -> str:
+              js_text = re.sub(r'</script', r'\\x3C/script', js_text, flags=re.IGNORECASE)
+              js_text = js_text.replace('<!--', r'\\x3C!--')
+              return js_text
+
           with open("browser-js/index.html", "r", encoding="utf-8") as f:
               html = f.read()
           with open("jszip.min.js", "r", encoding="utf-8") as f:
-              jszip = f.read()
+              jszip = escape_for_html_script(f.read())
           with open("exceljs.min.js", "r", encoding="utf-8") as f:
-              exceljs = f.read()
+              exceljs = escape_for_html_script(f.read())
 
           tag_jszip = '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>'
           tag_exceljs = '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>'
