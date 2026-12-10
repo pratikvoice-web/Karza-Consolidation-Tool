@@ -1,4 +1,4 @@
-\name: Build Self-Contained Offline HTML
+name: Build Self-Contained Offline HTML
 
 on:
   push:
