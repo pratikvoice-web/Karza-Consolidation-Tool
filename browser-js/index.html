@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Karza GST Master Consolidator — Milestone 2B-2</title>
+  <title>Karza GST Master Consolidator</title>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; max-width: 1040px; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; max-width: 1060px; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
     .header { background: #0f172a; color: #fff; padding: 1.25rem 1.5rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 1.2rem; }
+    .header h1 { margin: 0; font-size: 1.22rem; }
     .header p { margin: 0.25rem 0 0; font-size: 0.82rem; color: #cbd5e1; }
     .pill { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #dcfce7; color: #166534; }
     .pill-err { background: #fee2e2; color: #991b1b; }
@@ -51,7 +51,7 @@
 
     <div id="dropzone" class="dropzone">
       <strong>Click here or drag & drop .xlsx files or a .zip archive</strong><br />
-      <span style="font-size:0.82rem; color:#64748b;">ZIP archives are automatically expanded to list all contained files.</span>
+      <span style="font-size:0.82rem; color:#64748b;">ZIP archives are automatically expanded to list all contained files. Existing <code>CONSOLIDATED_*</code> files are skipped.</span>
       <input type="file" id="fileInput" multiple accept=".xlsx,.zip" style="display:none;" />
     </div>
   </div>
@@ -59,7 +59,7 @@
   <div class="card" id="filesCard" style="display:none;">
     <div class="card-hdr">
       <strong id="filesSummary">Uploaded Files</strong>
-      <button class="btn btn-dark" id="btnRun" type="button">Build Summary + Detailed Customer Taxable</button>
+      <button class="btn btn-dark" id="btnRun" type="button">Consolidate Selected Files</button>
     </div>
     <table>
       <thead>
@@ -76,7 +76,7 @@
 
   <div class="card" id="resultsCard" style="display:none;">
     <div class="card-hdr">
-      <strong>Consolidated Entities (Index + 4 Summary Sheets + Detailed_Customer_Taxable)</strong>
+      <strong>Consolidated Entity Summary</strong>
       <button class="btn btn-dark" id="btnDownloadAllZip" type="button" style="display:none;">Download All (.zip)</button>
     </div>
     <table>
@@ -140,7 +140,7 @@
       statusPill.className = "pill pill-err";
       trace("ERROR: JSZip or ExcelJS failed to load.");
     } else {
-      statusPill.textContent = "READY (MILESTONE 2B-2)";
+      statusPill.textContent = "ENGINE READY";
       trace("JSZip & ExcelJS loaded successfully. Ready for file selection.");
     }
 
@@ -528,7 +528,7 @@
 
           trace(`  Gross GST Revenue: INR ${formatINR(totalGross)} | Net GST Revenue: INR ${formatINR(totalNet)}`);
 
-          const outWb = buildWorkbookWithCustomerTaxable(currentPan, currentName, uniqueStates, fyGroups, summaryData, matrixData);
+          const outWb = buildConsolidatedWorkbook(currentPan, currentName, uniqueStates, fyGroups, summaryData, matrixData);
           const outBuf = await outWb.xlsx.writeBuffer();
           const outFileName = `CONSOLIDATED_${currentPan}_${currentName}.xlsx`;
           generatedOutputs.push({ fileName: outFileName, buffer: outBuf });
@@ -549,7 +549,7 @@
         }
 
         btnDownloadAllZip.style.display = generatedOutputs.length > 1 ? "inline-block" : "none";
-        trace("Milestone 2B-2 complete (Index + 4 Summary Sheets + Detailed_Customer_Taxable).");
+        trace("Consolidation complete (Index + 4 Summary Sheets + 4 Customer & Supplier Matrices).");
       } catch (err) {
         trace(`ERROR: ${err.message}`);
       } finally {
@@ -576,7 +576,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
 
-    function buildWorkbookWithCustomerTaxable(currentPan, currentName, uniqueStates, fyGroups, summaryData, matrixData) {
+    function buildConsolidatedWorkbook(currentPan, currentName, uniqueStates, fyGroups, summaryData, matrixData) {
       const outWb = new ExcelJS.Workbook();
 
       const slatePrimary = "FF0F172A";
@@ -738,168 +738,177 @@
         autoFitColumns(ws);
       }
 
-      // 6. Detailed_Customer_Taxable
-      const mCfg = { sheetName: "Detailed_Customer_Taxable", typeTarget: "Customer", valTarget: "T" };
-      const ws = outWb.addWorksheet(mCfg.sheetName, {
-        views: [{ state: "frozen", xSplit: 2 }],
-        properties: { outlineProperties: { summaryBelow: false, summaryRight: true } }
-      });
-      addToIndex(mCfg.sheetName, "Detailed Party-wise Subledger Transaction Array (Customer)");
+      // 6-9. Detailed Customer & Supplier Matrix Sheets
+      const matrixConfigs = [
+        { sheetName: "Detailed_Customer_Taxable", typeTarget: "Customer", valTarget: "T" },
+        { sheetName: "Detailed_Customer_Invoice", typeTarget: "Customer", valTarget: "I" },
+        { sheetName: "Detailed_Supplier_Taxable", typeTarget: "Supplier", valTarget: "T" },
+        { sheetName: "Detailed_Supplier_Invoice", typeTarget: "Supplier", valTarget: "I" }
+      ];
 
-      ws.getCell(1, 1).value = "Financial Year";
-      ws.getCell(1, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-      ws.getCell(2, 1).value = "Party / State";
-      ws.getCell(2, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-      ws.getCell(2, 2).value = "PAN";
-      ws.getCell(2, 2).font = { bold: true, color: { argb: "FFFFFFFF" } };
-      ws.getRow(1).height = 22;
-      ws.getRow(2).height = 22;
+      for (const mCfg of matrixConfigs) {
+        const ws = outWb.addWorksheet(mCfg.sheetName, {
+          views: [{ state: "frozen", xSplit: 2 }],
+          properties: { outlineProperties: { summaryBelow: false, summaryRight: true } }
+        });
+        addToIndex(mCfg.sheetName, `Detailed Party-wise Subledger Transaction Array (${mCfg.typeTarget})`);
 
-      let colIdx = 3;
-      const fyTotalCols = [];
+        ws.getCell(1, 1).value = "Financial Year";
+        ws.getCell(1, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+        ws.getCell(2, 1).value = "Party / State";
+        ws.getCell(2, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+        ws.getCell(2, 2).value = "PAN";
+        ws.getCell(2, 2).font = { bold: true, color: { argb: "FFFFFFFF" } };
+        ws.getRow(1).height = 22;
+        ws.getRow(2).height = 22;
 
-      for (const fy of fyGroups) {
-        const startCol = colIdx;
-        for (const m of fy.months) {
-          const mHead = ws.getCell(2, colIdx);
-          mHead.value = m;
-          mHead.font = { bold: true, color: { argb: "FFFFFFFF" } };
-          mHead.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
-          ws.getColumn(colIdx).outlineLevel = 1;
+        let colIdx = 3;
+        const fyTotalCols = [];
+
+        for (const fy of fyGroups) {
+          const startCol = colIdx;
+          for (const m of fy.months) {
+            const mHead = ws.getCell(2, colIdx);
+            mHead.value = m;
+            mHead.font = { bold: true, color: { argb: "FFFFFFFF" } };
+            mHead.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
+            ws.getColumn(colIdx).outlineLevel = 1;
+            colIdx++;
+          }
+
+          const fyTotalCell = ws.getCell(2, colIdx);
+          fyTotalCell.value = `${fy.key} Total`;
+          fyTotalCell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+          fyTotalCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
+
+          ws.mergeCells(1, startCol, 1, colIdx);
+          const fyBanner = ws.getCell(1, startCol);
+          fyBanner.value = fy.key;
+          fyBanner.font = { bold: true, color: { argb: "FFFFFFFF" } };
+          fyBanner.alignment = { horizontal: "center", vertical: "middle" };
+          fyBanner.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
+
+          fyTotalCols.push(getColLetter(colIdx));
           colIdx++;
         }
 
-        const fyTotalCell = ws.getCell(2, colIdx);
-        fyTotalCell.value = `${fy.key} Total`;
-        fyTotalCell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-        fyTotalCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
+        ws.mergeCells(1, colIdx, 2, colIdx);
+        const grandHeader = ws.getCell(1, colIdx);
+        grandHeader.value = "Grand Total";
+        grandHeader.font = { bold: true, color: { argb: "FFFFFFFF" } };
+        grandHeader.alignment = { horizontal: "center", vertical: "middle" };
+        grandHeader.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
 
-        ws.mergeCells(1, startCol, 1, colIdx);
-        const fyBanner = ws.getCell(1, startCol);
-        fyBanner.value = fy.key;
-        fyBanner.font = { bold: true, color: { argb: "FFFFFFFF" } };
-        fyBanner.alignment = { horizontal: "center", vertical: "middle" };
-        fyBanner.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
+        const maxMatrixCol = colIdx;
 
-        fyTotalCols.push(getColLetter(colIdx));
-        colIdx++;
-      }
-
-      ws.mergeCells(1, colIdx, 2, colIdx);
-      const grandHeader = ws.getCell(1, colIdx);
-      grandHeader.value = "Grand Total";
-      grandHeader.font = { bold: true, color: { argb: "FFFFFFFF" } };
-      grandHeader.alignment = { horizontal: "center", vertical: "middle" };
-      grandHeader.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
-
-      const maxMatrixCol = colIdx;
-
-      const filtered = matrixData.filter(m => m.Type === mCfg.typeTarget);
-      const panGroupsMap = new Map();
-      for (const rec of filtered) {
-        if (!panGroupsMap.has(rec.PAN)) panGroupsMap.set(rec.PAN, []);
-        panGroupsMap.get(rec.PAN).push(rec);
-      }
-
-      const sortedPanGroups = Array.from(panGroupsMap.entries()).sort((a, b) => {
-        const sumA = a[1].reduce((acc, r) => acc + r.Taxable, 0);
-        const sumB = b[1].reduce((acc, r) => acc + r.Taxable, 0);
-        return sumB - sumA;
-      });
-
-      let dataRow = 3;
-      for (const [panKey, panRecords] of sortedPanGroups) {
-        const firstPartyName = panRecords[0].Name;
-
-        const pNameCell = ws.getCell(dataRow, 1);
-        pNameCell.value = firstPartyName;
-        pNameCell.font = { bold: true };
-        pNameCell.numFmt = "@";
-
-        const pPanCell = ws.getCell(dataRow, 2);
-        pPanCell.value = panKey;
-        pPanCell.font = { bold: true };
-        pPanCell.numFmt = "@";
-
-        ws.getRow(dataRow).height = 20;
-        for (let c = 1; c <= maxMatrixCol; c++) {
-          const cell = ws.getCell(dataRow, c);
-          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightRowFill } };
-          cell.border = { bottom: accentBorder };
+        const filtered = matrixData.filter(m => m.Type === mCfg.typeTarget);
+        const panGroupsMap = new Map();
+        for (const rec of filtered) {
+          if (!panGroupsMap.has(rec.PAN)) panGroupsMap.set(rec.PAN, []);
+          panGroupsMap.get(rec.PAN).push(rec);
         }
 
-        let cIdx = 3;
-        for (const fy of fyGroups) {
-          const startCol = cIdx;
-          for (const m of fy.months) {
-            const v = panRecords.filter(g => g.Month === m).reduce((acc, g) => acc + g.Taxable, 0);
-            if (v > 0) {
-              const valCell = ws.getCell(dataRow, cIdx);
-              valCell.value = v;
-              valCell.numFmt = "#,##0.00";
+        const sortedPanGroups = Array.from(panGroupsMap.entries()).sort((a, b) => {
+          const sumA = a[1].reduce((acc, r) => acc + (mCfg.valTarget === "T" ? r.Taxable : r.Invoice), 0);
+          const sumB = b[1].reduce((acc, r) => acc + (mCfg.valTarget === "T" ? r.Taxable : r.Invoice), 0);
+          return sumB - sumA;
+        });
+
+        let dataRow = 3;
+        for (const [panKey, panRecords] of sortedPanGroups) {
+          const firstPartyName = panRecords[0].Name;
+
+          const pNameCell = ws.getCell(dataRow, 1);
+          pNameCell.value = firstPartyName;
+          pNameCell.font = { bold: true };
+          pNameCell.numFmt = "@";
+
+          const pPanCell = ws.getCell(dataRow, 2);
+          pPanCell.value = panKey;
+          pPanCell.font = { bold: true };
+          pPanCell.numFmt = "@";
+
+          ws.getRow(dataRow).height = 20;
+          for (let c = 1; c <= maxMatrixCol; c++) {
+            const cell = ws.getCell(dataRow, c);
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightRowFill } };
+            cell.border = { bottom: accentBorder };
+          }
+
+          let cIdx = 3;
+          for (const fy of fyGroups) {
+            const startCol = cIdx;
+            for (const m of fy.months) {
+              const v = panRecords.filter(g => g.Month === m).reduce((acc, g) => acc + (mCfg.valTarget === "T" ? g.Taxable : g.Invoice), 0);
+              if (v > 0) {
+                const valCell = ws.getCell(dataRow, cIdx);
+                valCell.value = v;
+                valCell.numFmt = "#,##0.00";
+              }
+              cIdx++;
             }
+            const subTotalCell = ws.getCell(dataRow, cIdx);
+            subTotalCell.value = { formula: `SUM(${getColLetter(startCol)}${dataRow}:${getColLetter(cIdx - 1)}${dataRow})` };
+            subTotalCell.font = { bold: true };
+            subTotalCell.numFmt = "#,##0.00";
             cIdx++;
           }
-          const subTotalCell = ws.getCell(dataRow, cIdx);
-          subTotalCell.value = { formula: `SUM(${getColLetter(startCol)}${dataRow}:${getColLetter(cIdx - 1)}${dataRow})` };
-          subTotalCell.font = { bold: true };
-          subTotalCell.numFmt = "#,##0.00";
-          cIdx++;
-        }
 
-        const grandTotalCell = ws.getCell(dataRow, cIdx);
-        grandTotalCell.value = { formula: fyTotalCols.length ? fyTotalCols.map(c => `${c}${dataRow}`).join("+") : "0" };
-        grandTotalCell.font = { bold: true };
-        grandTotalCell.numFmt = "#,##0.00";
+          const grandTotalCell = ws.getCell(dataRow, cIdx);
+          grandTotalCell.value = { formula: fyTotalCols.length ? fyTotalCols.map(c => `${c}${dataRow}`).join("+") : "0" };
+          grandTotalCell.font = { bold: true };
+          grandTotalCell.numFmt = "#,##0.00";
 
-        dataRow++;
+          dataRow++;
 
-        const stateMapForPan = new Map();
-        for (const rec of panRecords) {
-          if (!stateMapForPan.has(rec.State)) stateMapForPan.set(rec.State, []);
-          stateMapForPan.get(rec.State).push(rec);
-        }
-
-        for (const [stKey, stRecords] of stateMapForPan.entries()) {
-          const stCell = ws.getCell(dataRow, 1);
-          stCell.value = `   \u00BB ${stKey}`;
-          stCell.font = { italic: true };
-          stCell.numFmt = "@";
-
-          const subRowObj = ws.getRow(dataRow);
-          subRowObj.height = 18;
-          subRowObj.outlineLevel = 1;
-
-          let scIdx = 3;
-          for (const fy of fyGroups) {
-            const startCol = scIdx;
-            for (const m of fy.months) {
-              const v = stRecords.filter(g => g.Month === m).reduce((acc, g) => acc + g.Taxable, 0);
-              if (v > 0) {
-                const vCell = ws.getCell(dataRow, scIdx);
-                vCell.value = v;
-                vCell.numFmt = "#,##0.00";
-              }
-              scIdx++;
-            }
-            const nestedSub = ws.getCell(dataRow, scIdx);
-            nestedSub.value = { formula: `SUM(${getColLetter(startCol)}${dataRow}:${getColLetter(scIdx - 1)}${dataRow})` };
-            nestedSub.font = { bold: true };
-            nestedSub.numFmt = "#,##0.00";
-            scIdx++;
+          const stateMapForPan = new Map();
+          for (const rec of panRecords) {
+            if (!stateMapForPan.has(rec.State)) stateMapForPan.set(rec.State, []);
+            stateMapForPan.get(rec.State).push(rec);
           }
 
-          const stGrand = ws.getCell(dataRow, scIdx);
-          stGrand.value = { formula: fyTotalCols.length ? fyTotalCols.map(c => `${c}${dataRow}`).join("+") : "0" };
-          stGrand.font = { bold: true };
-          stGrand.numFmt = "#,##0.00";
+          for (const [stKey, stRecords] of stateMapForPan.entries()) {
+            const stCell = ws.getCell(dataRow, 1);
+            stCell.value = `   \u00BB ${stKey}`;
+            stCell.font = { italic: true };
+            stCell.numFmt = "@";
 
-          for (let c = 1; c <= maxMatrixCol; c++) ws.getCell(dataRow, c).border = { bottom: lightBorder };
-          dataRow++;
+            const subRowObj = ws.getRow(dataRow);
+            subRowObj.height = 18;
+            subRowObj.outlineLevel = 1;
+
+            let scIdx = 3;
+            for (const fy of fyGroups) {
+              const startCol = scIdx;
+              for (const m of fy.months) {
+                const v = stRecords.filter(g => g.Month === m).reduce((acc, g) => acc + (mCfg.valTarget === "T" ? g.Taxable : g.Invoice), 0);
+                if (v > 0) {
+                  const vCell = ws.getCell(dataRow, scIdx);
+                  vCell.value = v;
+                  vCell.numFmt = "#,##0.00";
+                }
+                scIdx++;
+              }
+              const nestedSub = ws.getCell(dataRow, scIdx);
+              nestedSub.value = { formula: `SUM(${getColLetter(startCol)}${dataRow}:${getColLetter(scIdx - 1)}${dataRow})` };
+              nestedSub.font = { bold: true };
+              nestedSub.numFmt = "#,##0.00";
+              scIdx++;
+            }
+
+            const stGrand = ws.getCell(dataRow, scIdx);
+            stGrand.value = { formula: fyTotalCols.length ? fyTotalCols.map(c => `${c}${dataRow}`).join("+") : "0" };
+            stGrand.font = { bold: true };
+            stGrand.numFmt = "#,##0.00";
+
+            for (let c = 1; c <= maxMatrixCol; c++) ws.getCell(dataRow, c).border = { bottom: lightBorder };
+            dataRow++;
+          }
         }
+
+        autoFitColumns(ws);
       }
 
-      autoFitColumns(ws);
       autoFitColumns(wsIndex);
       return outWb;
     }
