@@ -8,25 +8,39 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; max-width: 1060px; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
-    .header { background: #0f172a; color: #fff; padding: 1.25rem 1.5rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+    .header { background: #0f172a; color: #fff; padding: 1.25rem 1.5rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .header h1 { margin: 0; font-size: 1.22rem; }
     .header p { margin: 0.25rem 0 0; font-size: 0.82rem; color: #cbd5e1; }
-    .pill { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #dcfce7; color: #166534; }
+    .pill { padding: 0.32rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; transition: background 0.2s, color 0.2s; }
+    .pill-ready { background: #dcfce7; color: #166534; }
+    .pill-processing { background: #fef3c7; color: #92400e; }
+    .pill-processed { background: #dbeafe; color: #1e40af; }
     .pill-err { background: #fee2e2; color: #991b1b; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.4rem; margin-bottom: 1.25rem; }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; }
-    .dropzone { border: 2px dashed #94a3b8; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; background: #f8fafc; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.5rem; flex-wrap: wrap; }
+    .dropzone { border: 2px dashed #94a3b8; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; background: #f8fafc; transition: 0.15s; }
     .dropzone:hover, .dropzone.dragover { border-color: #0284c7; background: #e0f2fe; }
     .btn { background: #0284c7; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .btn:hover:not(:disabled) { background: #0369a1; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-dark { background: #0f172a; }
+    .btn-dark:hover:not(:disabled) { background: #1e293b; }
     .btn-outline { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+    .btn-remove { background: transparent; color: #dc2626; border: 1px solid #fecaca; padding: 0.22rem 0.55rem; border-radius: 4px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .btn-remove:hover:not(:disabled) { background: #fee2e2; }
+    .btn-remove:disabled { opacity: 0.4; cursor: not-allowed; }
     table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0.75rem; text-align: left; }
     th { background: #f8fafc; font-weight: 600; }
     .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-skip { background: #e2e8f0; color: #475569; }
+    .progress-wrap { margin-bottom: 0.85rem; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem; }
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #0284c7; border-radius: 999px; transition: width 0.2s ease, background 0.2s ease; }
+    .progress-fill.done { background: #16a34a; }
     #traceBox { font-family: Consolas, monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 0.85rem; border-radius: 6px; height: 190px; overflow-y: auto; white-space: pre-wrap; }
   </style>
 </head>
@@ -37,7 +51,7 @@
       <h1>Karza GST Master Consolidator</h1>
       <p>Multi-GSTIN Entity Consolidation • Monthly Sales & Purchase Reconciliation</p>
     </div>
-    <span class="pill" id="statusPill">CHECKING...</span>
+    <span class="pill pill-ready" id="statusPill">CHECKING...</span>
   </div>
 
   <div class="card">
@@ -45,7 +59,7 @@
       <strong>1. Select Karza GST Files (.xlsx or .zip)</strong>
       <div>
         <button class="btn" id="btnBrowse" type="button">Browse Files</button>
-        <button class="btn btn-outline" id="btnClear" type="button" style="display:none;">Clear</button>
+        <button class="btn btn-outline" id="btnClear" type="button" style="display:none;">Clear All</button>
       </div>
     </div>
 
@@ -68,6 +82,7 @@
           <th>Source / ZIP Archive</th>
           <th>Size</th>
           <th>Status</th>
+          <th style="width:85px;">Action</th>
         </tr>
       </thead>
       <tbody id="filesTableBody"></tbody>
@@ -95,8 +110,19 @@
   </div>
 
   <div class="card">
-    <strong>Execution Console</strong>
-    <div id="traceBox" style="margin-top:0.6rem;"></div>
+    <div class="card-hdr">
+      <strong>Execution Console</strong>
+      <span id="progressPctLabel" style="font-size:0.8rem; font-weight:700; color:#475569;">0%</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressStageText">Idle — waiting for files</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+    </div>
+    <div id="traceBox"></div>
   </div>
 
   <script>
@@ -114,6 +140,9 @@
 
     const statusPill = document.getElementById("statusPill");
     const traceBox = document.getElementById("traceBox");
+    const progressBarFill = document.getElementById("progressBarFill");
+    const progressStageText = document.getElementById("progressStageText");
+    const progressPctLabel = document.getElementById("progressPctLabel");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const btnBrowse = document.getElementById("btnBrowse");
@@ -128,6 +157,37 @@
 
     let stagedItems = [];
     let generatedOutputs = [];
+    let isProcessing = false;
+    let nextItemId = 1;
+
+    function setPillState(state) {
+      if (state === "READY") {
+        statusPill.textContent = "READY";
+        statusPill.className = "pill pill-ready";
+      } else if (state === "PROCESSING") {
+        statusPill.textContent = "PROCESSING...";
+        statusPill.className = "pill pill-processing";
+      } else if (state === "PROCESSED") {
+        statusPill.textContent = "PROCESSED";
+        statusPill.className = "pill pill-processed";
+      } else {
+        statusPill.textContent = "ERROR";
+        statusPill.className = "pill pill-err";
+      }
+    }
+
+    function setProgress(pct, label, isDone) {
+      const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+      progressBarFill.style.width = clamped + "%";
+      progressPctLabel.textContent = clamped + "%";
+      if (label) progressStageText.textContent = label;
+      if (isDone) progressBarFill.classList.add("done");
+      else progressBarFill.classList.remove("done");
+    }
+
+    function yieldUi() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
 
     function trace(msg) {
       const t = new Date().toTimeString().split(" ")[0];
@@ -136,35 +196,37 @@
     }
 
     if (typeof JSZip === "undefined" || typeof ExcelJS === "undefined") {
-      statusPill.textContent = "ENGINE ERROR";
-      statusPill.className = "pill pill-err";
+      setPillState("ERROR");
       trace("ERROR: JSZip or ExcelJS failed to load.");
     } else {
-      statusPill.textContent = "ENGINE READY";
+      setPillState("READY");
       trace("JSZip & ExcelJS loaded successfully. Ready for file selection.");
     }
 
-    btnBrowse.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("click", (e) => { if (e.target !== fileInput) fileInput.click(); });
-    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    btnBrowse.addEventListener("click", () => { if (!isProcessing) fileInput.click(); });
+    dropzone.addEventListener("click", (e) => { if (!isProcessing && e.target !== fileInput) fileInput.click(); });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); if (!isProcessing) dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
     dropzone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
-      processSelection(Array.from(e.dataTransfer.files));
+      if (!isProcessing) processSelection(Array.from(e.dataTransfer.files));
     });
-    fileInput.addEventListener("change", (e) => processSelection(Array.from(e.target.files || [])));
+    fileInput.addEventListener("change", (e) => {
+      if (!isProcessing) processSelection(Array.from(e.target.files || []));
+    });
 
     btnClear.addEventListener("click", () => {
+      if (isProcessing) return;
       stagedItems = [];
       generatedOutputs = [];
-      filesTableBody.innerHTML = "";
+      renderStagedFiles();
       resultsTableBody.innerHTML = "";
-      filesCard.style.display = "none";
       resultsCard.style.display = "none";
       btnDownloadAllZip.style.display = "none";
-      btnClear.style.display = "none";
-      trace("Cleared file list.");
+      setProgress(0, "Idle — waiting for files", false);
+      setPillState("READY");
+      trace("Cleared all files and results.");
     });
 
     function formatSize(bytes) {
@@ -175,6 +237,10 @@
 
     function formatINR(num) {
       return Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
     }
 
     function classify(name) {
@@ -202,7 +268,7 @@
               const info = classify(baseName);
               const size = entry._data ? entry._data.uncompressedSize : 0;
               const buffer = info.ok ? await entry.async("arraybuffer") : null;
-              stagedItems.push({ name: baseName, source: file.name, size, info, buffer });
+              stagedItems.push({ id: nextItemId++, name: baseName, source: file.name, size, info, buffer });
             }
           } catch (err) {
             trace(`  ERROR reading ZIP ${file.name}: ${err.message}`);
@@ -210,8 +276,21 @@
         } else {
           const info = classify(file.name);
           const buffer = info.ok ? await file.arrayBuffer() : null;
-          stagedItems.push({ name: file.name, source: "Direct Upload", size: file.size, info, buffer });
+          stagedItems.push({ id: nextItemId++, name: file.name, source: "Direct Upload", size: file.size, info, buffer });
         }
+      }
+
+      setPillState("READY");
+      setProgress(0, "Files staged — ready to consolidate", false);
+      renderStagedFiles();
+    }
+
+    function renderStagedFiles() {
+      if (!stagedItems.length) {
+        filesCard.style.display = "none";
+        btnClear.style.display = "none";
+        filesTableBody.innerHTML = "";
+        return;
       }
 
       filesCard.style.display = "block";
@@ -219,17 +298,24 @@
 
       const eligible = stagedItems.filter(r => r.info.ok).length;
       filesSummary.textContent = `Uploaded Files (${eligible} eligible, ${stagedItems.length - eligible} excluded)`;
-      btnRun.disabled = eligible === 0;
+      btnRun.disabled = isProcessing || eligible === 0;
 
       filesTableBody.innerHTML = "";
       for (const r of stagedItems) {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${r.name}</strong></td>
-          <td>${r.source}</td>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td>${escapeHtml(r.source)}</td>
           <td>${formatSize(r.size)}</td>
-          <td><span class="badge ${r.info.ok ? "badge-ok" : "badge-skip"}">${r.info.label}</span></td>
+          <td><span class="badge ${r.info.ok ? "badge-ok" : "badge-skip"}">${escapeHtml(r.info.label)}</span></td>
+          <td><button class="btn-remove" type="button" ${isProcessing ? "disabled" : ""}>Remove</button></td>
         `;
+        tr.querySelector("button").addEventListener("click", () => {
+          if (isProcessing) return;
+          stagedItems = stagedItems.filter(item => item.id !== r.id);
+          trace(`Removed file: ${r.name}`);
+          renderStagedFiles();
+        });
         filesTableBody.appendChild(tr);
       }
     }
@@ -321,18 +407,30 @@
 
     btnRun.addEventListener("click", async () => {
       const eligible = stagedItems.filter(r => r.info.ok && r.buffer);
-      if (!eligible.length) return;
+      if (!eligible.length || isProcessing) return;
 
-      btnRun.disabled = true;
+      isProcessing = true;
+      btnBrowse.disabled = true;
+      btnClear.disabled = true;
+      renderStagedFiles();
+
       generatedOutputs = [];
       resultsTableBody.innerHTML = "";
       resultsCard.style.display = "none";
+
+      setPillState("PROCESSING");
+      setProgress(5, "Scanning Entity Profiles...", false);
+      await yieldUi();
 
       try {
         trace("Scanning Entity Profiles...");
         const fileDataList = [];
 
-        for (const item of eligible) {
+        for (let i = 0; i < eligible.length; i++) {
+          const item = eligible[i];
+          setProgress(5 + ((i + 1) / eligible.length) * 20, `Reading profile (${i + 1}/${eligible.length}): ${item.name}`, false);
+          await yieldUi();
+
           const wb = new ExcelJS.Workbook();
           await wb.xlsx.load(item.buffer);
           const ws = wb.getWorksheet("Entity Profile");
@@ -362,6 +460,10 @@
           fileDataList.push({ item, PAN: pan, TradeName: safeName, GSTIN: b6, StateCode: stateCode, Suffix: suffix });
         }
 
+        if (!fileDataList.length) {
+          throw new Error("No valid Karza files containing an 'Entity Profile' sheet were found.");
+        }
+
         const entityGroups = new Map();
         for (const f of fileDataList) {
           const isProp = f.PAN.length === 10 && f.PAN[3].toUpperCase() === "P";
@@ -370,10 +472,16 @@
           entityGroups.get(key).push(f);
         }
 
-        trace(`Identified ${entityGroups.size} entity group(s).`);
+        const totalEntities = entityGroups.size;
+        trace(`Identified ${totalEntities} entity group(s).`);
         resultsCard.style.display = "block";
 
+        let entityIdx = 0;
         for (const [, items] of entityGroups.entries()) {
+          entityIdx++;
+          const entityBasePct = 25 + ((entityIdx - 1) / totalEntities) * 70;
+          const entitySpanPct = 70 / totalEntities;
+
           const currentPan = items[0].PAN;
           const currentName = items[0].TradeName;
           const distinctGstins = Array.from(new Set(items.map(x => x.GSTIN).filter(Boolean)));
@@ -387,9 +495,14 @@
           const matrixData = [];
           const panToNameMap = new Map();
 
-          for (const it of items) {
+          for (let fIdx = 0; fIdx < items.length; fIdx++) {
+            const it = items[fIdx];
             const stateName = STATE_MAP[it.StateCode] || "Unknown";
             const stHead = stateCounts[it.StateCode] > 1 ? `${it.StateCode}-${stateName}-${it.Suffix}` : `${it.StateCode}-${stateName}`;
+
+            const layerPct = entityBasePct + ((fIdx + 1) / items.length) * (entitySpanPct * 0.7);
+            setProgress(layerPct, `[${entityIdx}/${totalEntities}] Extracting ${currentName} — ${stHead}`, false);
+            await yieldUi();
 
             const wb = new ExcelJS.Workbook();
             await wb.xlsx.load(it.item.buffer);
@@ -528,6 +641,9 @@
 
           trace(`  Gross GST Revenue: INR ${formatINR(totalGross)} | Net GST Revenue: INR ${formatINR(totalNet)}`);
 
+          setProgress(entityBasePct + entitySpanPct * 0.85, `[${entityIdx}/${totalEntities}] Generating workbook for ${currentName}...`, false);
+          await yieldUi();
+
           const outWb = buildConsolidatedWorkbook(currentPan, currentName, uniqueStates, fyGroups, summaryData, matrixData);
           const outBuf = await outWb.xlsx.writeBuffer();
           const outFileName = `CONSOLIDATED_${currentPan}_${currentName}.xlsx`;
@@ -535,9 +651,9 @@
 
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><strong>${currentName}</strong></td>
-            <td><code>${currentPan}</code></td>
-            <td>${distinctGstins.length} (${uniqueStates.join(", ")})</td>
+            <td><strong>${escapeHtml(currentName)}</strong></td>
+            <td><code>${escapeHtml(currentPan)}</code></td>
+            <td>${distinctGstins.length} (${escapeHtml(uniqueStates.join(", "))})</td>
             <td>${formatINR(totalGross)}</td>
             <td>${formatINR(totalNet)}</td>
             <td><button class="btn" type="button">Download .xlsx</button></td>
@@ -549,11 +665,18 @@
         }
 
         btnDownloadAllZip.style.display = generatedOutputs.length > 1 ? "inline-block" : "none";
+        setProgress(100, `Completed — ${generatedOutputs.length} consolidated workbook(s) generated`, true);
+        setPillState("PROCESSED");
         trace("Consolidation complete (Index + 4 Summary Sheets + 4 Customer & Supplier Matrices).");
       } catch (err) {
+        setProgress(0, "Halted due to error", false);
+        setPillState("ERROR");
         trace(`ERROR: ${err.message}`);
       } finally {
-        btnRun.disabled = false;
+        isProcessing = false;
+        btnBrowse.disabled = false;
+        btnClear.disabled = false;
+        renderStagedFiles();
       }
     });
 
