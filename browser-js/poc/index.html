@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karza GST Master Consolidator — Offline JS PoC</title>
+  <!-- Replaced with inlined JS during single-file offline build -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root { --primary: #0f4c81; --bg: #f8fafc; --border: #cbd5e1; --text: #1e293b; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .dropzone { border: 2px dashed #94a3b8; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; background: #f1f5f9; transition: 0.15s; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #e0f2fe; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.875rem; }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.875rem; }
+    th, td { border: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef9c3; color: #854d0e; }
+    #logBox { font-family: Consolas, monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 6px; max-height: 160px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Karza GST Master Consolidator — Offline JS Feasibility PoC</h2>
+    <p style="margin-bottom:1rem; color:#475569;">100% client-side execution. No files leave your computer.</p>
+
+    <div id="dropzone" class="dropzone">
+      <strong>Drop Karza .xlsx files or a single .zip archive here</strong><br />
+      <span style="font-size:0.85rem; color:#64748b;">or click to browse files</span>
+      <input type="file" id="fileInput" multiple accept=".xlsx,.zip" style="display:none;" />
+    </div>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0;">Processing Log</h4>
+    <div id="logBox">Ready. Waiting for files...</div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none;">
+    <h4 style="margin-top:0;">Extracted Entity Profiles (Test 3, 4 & 5)</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Source File</th>
+          <th>B3 (Legal Name)</th>
+          <th>B4 (Trade Name)</th>
+          <th>B5 (PAN)</th>
+          <th>B6 (GSTIN)</th>
+          <th>Verification</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const MAX_ZIP_ENTRIES = 250;
+    const MAX_SINGLE_FILE_BYTES = 80 * 1024 * 1024; // 80 MB guard
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const logBox = document.getElementById("logBox");
+    const resultsCard = document.getElementById("resultsCard");
+    const resultsBody = document.getElementById("resultsBody");
+
+    function log(msg) {
+      const time = new Date().toLocaleTimeString();
+      logBox.innerHTML += `\n[${time}] ${msg}`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+
+    function getCellText(ws, address) {
+      const val = ws.getCell(address).value;
+      if (val === null || val === undefined) return "";
+      if (typeof val === "object") {
+        if (val.result !== undefined) return String(val.result).trim();
+        if (val.text !== undefined) return String(val.text).trim();
+        if (Array.isArray(val.richText)) return val.richText.map(r => r.text).join("").trim();
+      }
+      return String(val).trim();
+    }
+
+    async function handleFiles(fileList) {
+      resultsBody.innerHTML = "";
+      resultsCard.style.display = "none";
+      logBox.textContent = "";
+      const extracted = [];
+
+      for (const file of fileList) {
+        if (file.size > MAX_SINGLE_FILE_BYTES) {
+          log(`SKIPPED ${file.name}: exceeds 80 MB limit.`);
+          continue;
+        }
+
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith(".zip")) {
+          log(`Extracting ZIP: ${file.name}...`);
+          const zip = await JSZip.loadAsync(await file.arrayBuffer());
+          const entries = Object.values(zip.files);
+
+          if (entries.length > MAX_ZIP_ENTRIES) {
+            log(`ABORTED ${file.name}: exceeds ${MAX_ZIP_ENTRIES} entries.`);
+            continue;
+          }
+
+          for (const entry of entries) {
+            if (entry.dir) continue;
+            // Path traversal protection: extract base filename only
+            const baseName = entry.name.split(/[\\/]/).pop();
+            if (!baseName || !baseName.toLowerCase().endsWith(".xlsx")) continue;
+            if (baseName.toUpperCase().startsWith("CONSOLIDATED_")) continue;
+            if (baseName.startsWith("~$")) continue;
+
+            const buf = await entry.async("arraybuffer");
+            const entity = await parseKarzaWorkbook(buf, `${file.name} -> ${baseName}`);
+            if (entity) extracted.push(entity);
+          }
+        } else if (lower.endsWith(".xlsx")) {
+          if (file.name.toUpperCase().startsWith("CONSOLIDATED_")) {
+            log(`SKIPPED ${file.name}: already consolidated.`);
+            continue;
+          }
+          const buf = await file.arrayBuffer();
+          const entity = await parseKarzaWorkbook(buf, file.name);
+          if (entity) extracted.push(entity);
+        }
+      }
+
+      log(`Done. Found ${extracted.length} valid Karza Entity Profile workbook(s).`);
+      renderResults(extracted);
+    }
+
+    async function parseKarzaWorkbook(arrayBuffer, sourceLabel) {
+      try {
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(arrayBuffer);
+
+        const ws = wb.getWorksheet("Entity Profile");
+        if (!ws) {
+          log(`IGNORED ${sourceLabel}: missing 'Entity Profile' sheet.`);
+          return null;
+        }
+
+        const legalName = getCellText(ws, "B3");
+        const tradeName = getCellText(ws, "B4");
+        let pan = getCellText(ws, "B5").toUpperCase();
+        const gstin = getCellText(ws, "B6").toUpperCase();
+        let panSource = "B5";
+
+        // Fallback rule: extract PAN from GSTIN characters 3..12 if B5 is blank
+        if (!pan && gstin.length >= 12) {
+          pan = gstin.substring(2, 12);
+          panSource = "B6 Fallback";
+        }
+
+        log(`PARSED ${sourceLabel} | PAN: ${pan} (${panSource}) | GSTIN: ${gstin}`);
+        return { sourceLabel, legalName, tradeName, pan, gstin, panSource };
+      } catch (err) {
+        log(`ERROR reading ${sourceLabel}: ${err.message}`);
+        return null;
+      }
+    }
+
+    function renderResults(items) {
+      if (!items.length) return;
+      resultsCard.style.display = "block";
+
+      items.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.sourceLabel}</td>
+          <td>${item.legalName || "—"}</td>
+          <td>${item.tradeName || "—"}</td>
+          <td><strong>${item.pan || "MISSING"}</strong> <span class="badge badge-warn">${item.panSource}</span></td>
+          <td>${item.gstin || "—"}</td>
+          <td><button class="btn btn-sm">Download Test .xlsx</button></td>
+        `;
+        tr.querySelector("button").addEventListener("click", () => downloadTestWorkbook(item));
+        resultsBody.appendChild(tr);
+      });
+    }
+
+    async function downloadTestWorkbook(entity) {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Browser Test", {
+        views: [{ state: "frozen", ySplit: 1 }] // Tests frozen panes
+      });
+
+      ws.columns = [
+        { header: "Field", key: "field", width: 24 },
+        { header: "Extracted Value", key: "value", width: 42 }
+      ];
+
+      // Header styling
+      const headerRow = ws.getRow(1);
+      headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      headerRow.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F4C81" } };
+
+      ws.addRow({ field: "Legal Name (B3)", value: entity.legalName });
+      ws.addRow({ field: "Trade Name (B4)", value: entity.tradeName });
+      ws.addRow({ field: "PAN (B5/Fallback)", value: entity.pan });
+      ws.addRow({ field: "GSTIN (B6)", value: entity.gstin });
+      ws.addRow({ field: "PAN Length Check (Formula)", value: { formula: "LEN(B4)" } });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TEST_${entity.pan || "UNKNOWN"}.xlsx`;
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      log(`Downloaded TEST_${entity.pan || "UNKNOWN"}.xlsx`);
+    }
+  </script>
+</body>
+</html>
