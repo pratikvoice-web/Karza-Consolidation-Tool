@@ -1,0 +1,45 @@
+name: Build Self-Contained Offline HTML
+
+on:
+  push:
+    branches: [ browser-offline-prototype ]
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inline JSZip and ExcelJS for 100% Offline Execution
+        run: |
+          mkdir -p dist
+          curl -sSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o jszip.min.js
+          curl -sSL https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js -o exceljs.min.js
+
+          python3 - << 'EOF'
+          with open("browser-js/poc/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          with open("jszip.min.js", "r", encoding="utf-8") as f:
+              jszip = f.read()
+          with open("exceljs.min.js", "r", encoding="utf-8") as f:
+              exceljs = f.read()
+
+          html = html.replace(
+              '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>',
+              f'<script>\n{jszip}\n</script>'
+          )
+          html = html.replace(
+              '<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>',
+              f'<script>\n{exceljs}\n</script>'
+          )
+
+          with open("dist/KarzaConsolidator-Offline-PoC.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          EOF
+
+      - name: Upload Single-File Offline Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: KarzaConsolidator-Offline-PoC
+          path: dist/KarzaConsolidator-Offline-PoC.html
