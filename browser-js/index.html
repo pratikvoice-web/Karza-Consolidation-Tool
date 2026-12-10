@@ -3,38 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Karza GST Master Consolidator</title>
+  <title>Karza GST Master Consolidator — Milestone 2A</title>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; max-width: 1080px; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
-    .header { background: #0f172a; color: #fff; padding: 1.25rem 1.5rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-    .header h1 { margin: 0; font-size: 1.25rem; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; max-width: 1020px; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+    .header { background: #0f172a; color: #fff; padding: 1.25rem 1.5rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 1.2rem; }
     .header p { margin: 0.25rem 0 0; font-size: 0.82rem; color: #cbd5e1; }
     .pill { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #dcfce7; color: #166534; }
     .pill-err { background: #fee2e2; color: #991b1b; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.5rem; }
-    .dropzone { border: 2px dashed #94a3b8; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; background: #f8fafc; transition: 0.15s; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.4rem; margin-bottom: 1.25rem; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; }
+    .dropzone { border: 2px dashed #94a3b8; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; background: #f8fafc; }
     .dropzone:hover, .dropzone.dragover { border-color: #0284c7; background: #e0f2fe; }
-    .btn { background: #0284c7; color: #fff; border: none; padding: 0.52rem 1.05rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-    .btn:hover:not(:disabled) { background: #0369a1; }
+    .btn { background: #0284c7; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-dark { background: #0f172a; }
-    .btn-dark:hover:not(:disabled) { background: #1e293b; }
     .btn-outline { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0.75rem; text-align: left; }
-    th { background: #f8fafc; font-weight: 600; color: #334155; }
+    th { background: #f8fafc; font-weight: 600; }
     .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-skip { background: #e2e8f0; color: #475569; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
-    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem 1rem; }
-    .kpi-val { font-size: 1.15rem; font-weight: 700; color: #0f172a; }
-    .kpi-lbl { font-size: 0.73rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
-    #traceBox { font-family: Consolas, monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 0.85rem; border-radius: 6px; height: 210px; overflow-y: auto; white-space: pre-wrap; }
+    #traceBox { font-family: Consolas, monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 0.85rem; border-radius: 6px; height: 180px; overflow-y: auto; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -42,12 +35,11 @@
   <div class="header">
     <div>
       <h1>Karza GST Master Consolidator</h1>
-      <p>Multi-GSTIN Entity Consolidation • Monthly Sales & Purchase Reconciliation • 10-Sheet Ledger Export</p>
+      <p>Multi-GSTIN Entity Consolidation • Monthly Sales & Purchase Reconciliation</p>
     </div>
     <span class="pill" id="statusPill">CHECKING...</span>
   </div>
 
-  <!-- 1. UPLOAD INPUTS -->
   <div class="card">
     <div class="card-hdr">
       <strong>1. Select Karza GST Files (.xlsx or .zip)</strong>
@@ -59,68 +51,49 @@
 
     <div id="dropzone" class="dropzone">
       <strong>Click here or drag & drop .xlsx files or a .zip archive</strong><br />
-      <span style="font-size:0.82rem; color:#64748b;">ZIP archives are automatically expanded to list all contained files. Existing <code>CONSOLIDATED_*</code> files are skipped.</span>
+      <span style="font-size:0.82rem; color:#64748b;">ZIP archives are automatically expanded to list all contained files.</span>
       <input type="file" id="fileInput" multiple accept=".xlsx,.zip" style="display:none;" />
     </div>
   </div>
 
-  <!-- 2. UPLOADED FILES -->
   <div class="card" id="filesCard" style="display:none;">
     <div class="card-hdr">
       <strong id="filesSummary">Uploaded Files</strong>
-      <button class="btn btn-dark" id="btnRun" type="button">Run Consolidation</button>
+      <button class="btn btn-dark" id="btnRun" type="button">Extract Entities & Build Purchase Sheet</button>
     </div>
-    <div style="max-height:260px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px;">
-      <table>
-        <thead>
-          <tr>
-            <th>File Name</th>
-            <th>Source / ZIP Archive</th>
-            <th>Size</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="filesTableBody"></tbody>
-      </table>
-    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>File Name</th>
+          <th>Source / ZIP Archive</th>
+          <th>Size</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody"></tbody>
+    </table>
   </div>
 
-  <!-- 3. EXECUTION CONSOLE -->
-  <div class="card">
-    <div class="card-hdr">
-      <strong>Execution Console & Progress</strong>
-      <span id="progressLabel" style="font-size:0.82rem; color:#64748b;">Idle</span>
-    </div>
-    <div id="traceBox"></div>
-  </div>
-
-  <!-- 4. CONSOLIDATED ENTITY SUMMARY & OUTPUTS -->
   <div class="card" id="resultsCard" style="display:none;">
-    <div class="card-hdr">
-      <strong>Consolidated Entity Summary</strong>
-      <button class="btn btn-dark" id="btnDownloadZip" type="button">Download All (.zip)</button>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kpiEntities">0</div><div class="kpi-lbl">Entities Consolidated</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiGstins">0</div><div class="kpi-lbl">Total GSTINs Identified</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiGross">INR 0.00</div><div class="kpi-lbl">Gross GST Revenue</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiNet">INR 0.00</div><div class="kpi-lbl">Net GST Revenue</div></div>
-    </div>
-
+    <strong>Consolidated Entities (Tax. Value - Internal Purchases)</strong>
     <table>
       <thead>
         <tr>
           <th>Entity Name</th>
           <th>PAN</th>
-          <th>No. of GSTINs Identified</th>
-          <th>Gross GST Revenue</th>
-          <th>Net GST Revenue</th>
-          <th>Download</th>
+          <th>GSTINs Identified</th>
+          <th>Gross Taxable (INR)</th>
+          <th>Net Purchases Taxable (INR)</th>
+          <th>Workbook</th>
         </tr>
       </thead>
       <tbody id="resultsTableBody"></tbody>
     </table>
+  </div>
+
+  <div class="card">
+    <strong>Execution Console</strong>
+    <div id="traceBox" style="margin-top:0.6rem;"></div>
   </div>
 
   <script>
@@ -138,7 +111,6 @@
 
     const statusPill = document.getElementById("statusPill");
     const traceBox = document.getElementById("traceBox");
-    const progressLabel = document.getElementById("progressLabel");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const btnBrowse = document.getElementById("btnBrowse");
@@ -149,19 +121,13 @@
     const btnRun = document.getElementById("btnRun");
     const resultsCard = document.getElementById("resultsCard");
     const resultsTableBody = document.getElementById("resultsTableBody");
-    const btnDownloadZip = document.getElementById("btnDownloadZip");
 
-    let stagedItems = []; // { name, source, size, ok, label, buffer }
-    let consolidatedOutputs = []; // { fileName, entityName, pan, gstinCount, statesText, grossTaxable, netTaxable, buffer }
+    let stagedItems = [];
 
     function trace(msg) {
       const t = new Date().toTimeString().split(" ")[0];
-      traceBox.textContent += "[" + t + "] " + msg + "\n";
+      traceBox.textContent += `[${t}] ${msg}\n`;
       traceBox.scrollTop = traceBox.scrollHeight;
-    }
-
-    function yieldUi() {
-      return new Promise(function (resolve) { setTimeout(resolve, 0); });
     }
 
     if (typeof JSZip === "undefined" || typeof ExcelJS === "undefined") {
@@ -169,48 +135,29 @@
       statusPill.className = "pill pill-err";
       trace("ERROR: JSZip or ExcelJS failed to load.");
     } else {
-      statusPill.textContent = "ENGINE READY";
-      trace("JSZip & ExcelJS loaded. Ready for Karza GST files.");
+      statusPill.textContent = "READY (MILESTONE 2A)";
+      trace("JSZip & ExcelJS loaded successfully. Ready for file selection.");
     }
 
-    btnBrowse.addEventListener("click", function () {
-      fileInput.click();
-    });
-
-    dropzone.addEventListener("click", function (e) {
-      if (e.target === fileInput) return;
-      fileInput.click();
-    });
-
-    dropzone.addEventListener("dragover", function (e) {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
-
-    dropzone.addEventListener("dragleave", function () {
-      dropzone.classList.remove("dragover");
-    });
-
-    dropzone.addEventListener("drop", function (e) {
+    btnBrowse.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", (e) => { if (e.target !== fileInput) fileInput.click(); });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
       processSelection(Array.from(e.dataTransfer.files));
     });
+    fileInput.addEventListener("change", (e) => processSelection(Array.from(e.target.files || [])));
 
-    fileInput.addEventListener("change", function (e) {
-      const picked = Array.from(e.target.files || []);
-      processSelection(picked);
-    });
-
-    btnClear.addEventListener("click", function () {
+    btnClear.addEventListener("click", () => {
       stagedItems = [];
-      consolidatedOutputs = [];
       filesTableBody.innerHTML = "";
+      resultsTableBody.innerHTML = "";
       filesCard.style.display = "none";
       resultsCard.style.display = "none";
       btnClear.style.display = "none";
-      progressLabel.textContent = "Idle";
-      trace("Cleared all staged files and outputs.");
+      trace("Cleared file list.");
     });
 
     function formatSize(bytes) {
@@ -220,13 +167,7 @@
     }
 
     function formatINR(num) {
-      return "INR " + Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, function (m) {
-        return { "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m];
-      });
+      return Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function classify(name) {
@@ -240,59 +181,53 @@
       if (!files.length) return;
 
       for (const file of files) {
-        trace("Reading: " + file.name + " (" + formatSize(file.size) + ")");
+        trace(`Inspecting: ${file.name} (${formatSize(file.size)})`);
         if (file.name.toLowerCase().endsWith(".zip")) {
           try {
             const buf = await file.arrayBuffer();
             const zip = await JSZip.loadAsync(buf);
-            const entries = Object.values(zip.files).filter(function (entry) { return !entry.dir; });
-            trace("  ZIP expanded: found " + entries.length + " file(s) inside " + file.name);
+            const entries = Object.values(zip.files).filter(entry => !entry.dir);
+            trace(`  ZIP opened: found ${entries.length} file(s) inside ${file.name}`);
 
             for (const entry of entries) {
               const baseName = entry.name.split(/[\\/]/).pop();
               if (!baseName) continue;
               const info = classify(baseName);
               const size = entry._data ? entry._data.uncompressedSize : 0;
-              const itemBuf = info.ok ? await entry.async("arraybuffer") : null;
-              stagedItems.push({ name: baseName, source: file.name, size: size, ok: info.ok, label: info.label, buffer: itemBuf });
+              const buffer = info.ok ? await entry.async("arraybuffer") : null;
+              stagedItems.push({ name: baseName, source: file.name, size, info, buffer });
             }
           } catch (err) {
-            trace("  ERROR reading ZIP " + file.name + ": " + err.message);
+            trace(`  ERROR reading ZIP ${file.name}: ${err.message}`);
           }
         } else {
           const info = classify(file.name);
-          const itemBuf = info.ok ? await file.arrayBuffer() : null;
-          stagedItems.push({ name: file.name, source: "Direct Upload", size: file.size, ok: info.ok, label: info.label, buffer: itemBuf });
+          const buffer = info.ok ? await file.arrayBuffer() : null;
+          stagedItems.push({ name: file.name, source: "Direct Upload", size: file.size, info, buffer });
         }
       }
 
-      renderStagedFiles();
-    }
-
-    function renderStagedFiles() {
-      if (!stagedItems.length) return;
       filesCard.style.display = "block";
       btnClear.style.display = "inline-block";
 
-      const eligible = stagedItems.filter(function (r) { return r.ok; }).length;
-      filesSummary.textContent = "Uploaded Files (" + eligible + " eligible, " + (stagedItems.length - eligible) + " excluded)";
+      const eligible = stagedItems.filter(r => r.info.ok).length;
+      filesSummary.textContent = `Uploaded Files (${eligible} eligible, ${stagedItems.length - eligible} excluded)`;
       btnRun.disabled = eligible === 0;
 
       filesTableBody.innerHTML = "";
       for (const r of stagedItems) {
         const tr = document.createElement("tr");
-        tr.innerHTML =
-          "<td><strong>" + escapeHtml(r.name) + "</strong></td>" +
-          "<td>" + escapeHtml(r.source) + "</td>" +
-          "<td>" + formatSize(r.size) + "</td>" +
-          "<td><span class=\"badge " + (r.ok ? "badge-ok" : "badge-skip") + "\">" + escapeHtml(r.label) + "</span></td>";
+        tr.innerHTML = `
+          <td><strong>${r.name}</strong></td>
+          <td>${r.source}</td>
+          <td>${formatSize(r.size)}</td>
+          <td><span class="badge ${r.info.ok ? "badge-ok" : "badge-skip"}">${r.info.label}</span></td>
+        `;
         filesTableBody.appendChild(tr);
       }
     }
 
-    // ============================================================================
-    // CONSOLIDATION ENGINE (Exact Port of MainWindow.xaml.cs)
-    // ============================================================================
+    // --- Core Engine Helpers ---
     function normalizeEntityName(name) {
       if (!name || !name.trim()) return "UNKNOWN_ENTITY";
       let res = name.toUpperCase().trim();
@@ -304,25 +239,22 @@
     }
 
     function parseMonthStr(mmmYY) {
-      const match = /^([A-Za-z]{3})-(\d{2})$/.exec(mmmYY.trim());
-      if (!match) return null;
-      const mIdx = MONTH_NAMES.findIndex(function (m) { return m.toLowerCase() === match[1].toLowerCase(); });
+      const m = /^([A-Za-z]{3})-(\d{2})$/.exec(mmmYY.trim());
+      if (!m) return null;
+      const mIdx = MONTH_NAMES.findIndex(x => x.toLowerCase() === m[1].toLowerCase());
       if (mIdx === -1) return null;
-      const year = 2000 + parseInt(match[2], 10);
-      return { year: year, monthIdx: mIdx, sortKey: year * 100 + mIdx };
+      const year = 2000 + parseInt(m[2], 10);
+      return { year, monthIdx: mIdx, sortKey: year * 100 + mIdx };
     }
 
     function getFinancialYear(mmmYY) {
-      const parsed = parseMonthStr(mmmYY);
-      if (!parsed) return "FY-UNKNOWN";
-      const yy = parsed.year % 100;
-      if (parsed.monthIdx >= 3) {
-        const nextYy = (yy + 1) % 100;
-        return "FY" + String(yy).padStart(2, "0") + "-" + String(nextYy).padStart(2, "0");
-      } else {
-        const prevYy = (yy - 1 + 100) % 100;
-        return "FY" + String(prevYy).padStart(2, "0") + "-" + String(yy).padStart(2, "0");
+      const p = parseMonthStr(mmmYY);
+      if (!p) return "FY-UNKNOWN";
+      const yy = p.year % 100;
+      if (p.monthIdx >= 3) {
+        return `FY${String(yy).padStart(2, "0")}-${String((yy + 1) % 100).padStart(2, "0")}`;
       }
+      return `FY${String((yy - 1 + 100) % 100).padStart(2, "0")}-${String(yy).padStart(2, "0")}`;
     }
 
     function getCellStr(ws, row, col) {
@@ -331,7 +263,7 @@
       if (typeof val === "object") {
         if (val.result !== undefined && val.result !== null) return String(val.result).trim();
         if (val.text !== undefined) return String(val.text).trim();
-        if (Array.isArray(val.richText)) return val.richText.map(function (r) { return r.text; }).join("").trim();
+        if (Array.isArray(val.richText)) return val.richText.map(r => r.text).join("").trim();
       }
       return String(val).trim();
     }
@@ -358,761 +290,296 @@
       return s;
     }
 
-    function autoFitColumns(ws, minWidth, maxWidth) {
-      minWidth = minWidth || 10;
-      maxWidth = maxWidth || 55;
-      ws.columns.forEach(function (col) {
-        let maxLen = minWidth;
-        col.eachCell({ includeEmpty: false }, function (cell) {
-          let len = 0;
-          const v = cell.value;
-          if (v !== null && v !== undefined) {
-            if (typeof v === "number") {
-              len = v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).length;
-            } else if (typeof v === "object" && v.formula) {
-              len = 16;
-            } else {
-              len = String(v.text || v).length;
-            }
-          }
-          if (len + 3 > maxLen) maxLen = len + 3;
-        });
-        col.width = Math.min(maxLen, maxWidth);
-      });
-    }
-
-    btnRun.addEventListener("click", async function () {
-      const eligible = stagedItems.filter(function (i) { return i.ok && i.buffer; });
+    btnRun.addEventListener("click", async () => {
+      const eligible = stagedItems.filter(r => r.info.ok && r.buffer);
       if (!eligible.length) return;
 
       btnRun.disabled = true;
+      resultsTableBody.innerHTML = "";
       resultsCard.style.display = "none";
-      consolidatedOutputs = [];
-      progressLabel.textContent = "Running...";
 
       try {
-        await runConsolidation(eligible);
-        progressLabel.textContent = "Completed";
-        trace("SUCCESS: All entity consolidations completed.");
+        trace("Scanning Entity Profiles...");
+        const fileDataList = [];
+
+        for (const item of eligible) {
+          const wb = new ExcelJS.Workbook();
+          await wb.xlsx.load(item.buffer);
+          const ws = wb.getWorksheet("Entity Profile");
+          if (!ws) {
+            trace(`  SKIPPED ${item.name}: missing 'Entity Profile' sheet.`);
+            continue;
+          }
+
+          const b3 = getCellStr(ws, 3, 2);
+          const b4 = getCellStr(ws, 4, 2);
+          const b5 = getCellStr(ws, 5, 2);
+          const b6 = getCellStr(ws, 6, 2);
+
+          let pan = b5;
+          if ((!pan || pan.length !== 10) && b6.length >= 15) {
+            pan = b6.substring(2, 12);
+          }
+          if (!pan) pan = "UNKNOWNPAN";
+
+          let name = b4;
+          if (!name || name === "-" || name === "NA") name = b3;
+          const safeName = normalizeEntityName(name);
+
+          const stateCode = b6.length >= 15 ? b6.substring(0, 2) : "00";
+          const suffix = b6.length >= 15 ? b6.substring(b6.length - 3) : "XXX";
+
+          fileDataList.push({ item, PAN: pan, TradeName: safeName, GSTIN: b6, StateCode: stateCode, Suffix: suffix });
+        }
+
+        const entityGroups = new Map();
+        for (const f of fileDataList) {
+          const isProp = f.PAN.length === 10 && f.PAN[3].toUpperCase() === "P";
+          const key = isProp ? `${f.PAN}_${f.TradeName.replace(/[^A-Z0-9]/g, "")}` : f.PAN;
+          if (!entityGroups.has(key)) entityGroups.set(key, []);
+          entityGroups.get(key).push(f);
+        }
+
+        trace(`Identified ${entityGroups.size} entity group(s).`);
+        resultsCard.style.display = "block";
+
+        for (const [, items] of entityGroups.entries()) {
+          const currentPan = items[0].PAN;
+          const currentName = items[0].TradeName;
+          const distinctGstins = Array.from(new Set(items.map(x => x.GSTIN).filter(Boolean)));
+
+          trace(`Processing: ${currentName} | PAN: ${currentPan} | GSTINs: ${distinctGstins.length} (${distinctGstins.join(", ")})`);
+
+          const stateCounts = {};
+          for (const it of items) stateCounts[it.StateCode] = (stateCounts[it.StateCode] || 0) + 1;
+
+          const summaryData = [];
+          for (const it of items) {
+            const stateName = STATE_MAP[it.StateCode] || "Unknown";
+            const stHead = stateCounts[it.StateCode] > 1 ? `${it.StateCode}-${stateName}-${it.Suffix}` : `${it.StateCode}-${stateName}`;
+
+            const wb = new ExcelJS.Workbook();
+            await wb.xlsx.load(it.item.buffer);
+
+            const fileMonths = new Map();
+            const wsG = wb.getWorksheet("GSTR1 vs 3B");
+            if (wsG) {
+              const gMax = wsG.actualRowCount || 50;
+              for (let r = 4; r <= gMax + 20; r++) {
+                const m = getCellStr(wsG, r, 1);
+                if (/^[A-Za-z]{3}-\d{2}$/.test(m)) {
+                  const gi1 = safeDouble(wsG, r, 2);
+                  const gt1 = safeDouble(wsG, r, 3);
+                  let gi3b = safeDouble(wsG, r, 4);
+                  let gt3b = safeDouble(wsG, r, 5);
+
+                  let fallback = false;
+                  if (gt3b === 0 && gt1 > 0) { gt3b = gt1; fallback = true; }
+                  if (gi3b === 0 && gi1 > 0) { gi3b = gi1; fallback = true; }
+
+                  fileMonths.set(m, { GrossTaxable: gt3b, InternalTaxableSupplier: 0, IsFallback: fallback });
+                }
+              }
+            }
+
+            const wsSup = wb.getWorksheet("Supplier Wise - Monthly Data");
+            if (wsSup) {
+              const mMax = wsSup.actualRowCount || 1000;
+              for (let c = 1; c <= 400; c += 9) {
+                const m = getCellStr(wsSup, 2, c);
+                if (!fileMonths.has(m)) continue;
+
+                let blankStreak = 0;
+                for (let r = 4; r <= mMax + 100; r++) {
+                  const serial = getCellStr(wsSup, r, c);
+                  const cp = getCellStr(wsSup, r, c + 1);
+                  const cn = getCellStr(wsSup, r, c + 2);
+                  if (!serial && !cp && !cn) {
+                    if (++blankStreak > 50) break;
+                    continue;
+                  }
+                  blankStreak = 0;
+                  if (/total/i.test(serial) || /total/i.test(cp) || /total/i.test(cn)) continue;
+
+                  const vt = safeDouble(wsSup, r, c + 3);
+                  if (cp === currentPan && vt !== 0) {
+                    fileMonths.get(m).InternalTaxableSupplier += vt;
+                  }
+                }
+              }
+            }
+
+            for (const [m, d] of fileMonths.entries()) {
+              summaryData.push({
+                Month: m,
+                State: stHead,
+                GrossTaxable: d.GrossTaxable,
+                InternalTaxable: d.InternalTaxableSupplier,
+                IsFallback: d.IsFallback
+              });
+            }
+          }
+
+          const uniqueMonths = Array.from(new Set(summaryData.map(s => s.Month))).sort((a, b) => {
+            const pa = parseMonthStr(a);
+            const pb = parseMonthStr(b);
+            return (pa ? pa.sortKey : 0) - (pb ? pb.sortKey : 0);
+          });
+          const uniqueStates = Array.from(new Set(summaryData.map(s => s.State))).sort((a, b) => a.localeCompare(b));
+
+          const fyMap = new Map();
+          for (const m of uniqueMonths) {
+            const fy = getFinancialYear(m);
+            if (!fyMap.has(fy)) fyMap.set(fy, []);
+            fyMap.get(fy).push(m);
+          }
+          const fyGroups = Array.from(fyMap.entries()).map(([key, months]) => ({ key, months }));
+
+          const totalGross = summaryData.reduce((a, s) => a + s.GrossTaxable, 0);
+          const totalInternal = summaryData.reduce((a, s) => a + s.InternalTaxable, 0);
+          const totalNet = totalGross - totalInternal;
+
+          trace(`  Gross Taxable: INR ${formatINR(totalGross)} | Net Purchases Taxable: INR ${formatINR(totalNet)}`);
+
+          const outWb = buildPurchaseTaxableWorkbook(currentPan, currentName, uniqueStates, fyGroups, summaryData);
+          const outBuf = await outWb.xlsx.writeBuffer();
+          const outFileName = `CONSOLIDATED_${currentPan}_${currentName}.xlsx`;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${currentName}</strong></td>
+            <td><code>${currentPan}</code></td>
+            <td>${distinctGstins.length} (${uniqueStates.join(", ")})</td>
+            <td>${formatINR(totalGross)}</td>
+            <td>${formatINR(totalNet)}</td>
+            <td><button class="btn" type="button">Download .xlsx</button></td>
+          `;
+          tr.querySelector("button").addEventListener("click", () => {
+            const blob = new Blob([outBuf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = outFileName;
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          });
+          resultsTableBody.appendChild(tr);
+        }
+
+        trace("Milestone 2A complete.");
       } catch (err) {
-        progressLabel.textContent = "Failed";
-        trace("FATAL ERROR: " + err.message);
-        alert("Consolidation failed: " + err.message);
+        trace(`ERROR: ${err.message}`);
       } finally {
         btnRun.disabled = false;
       }
     });
 
-    async function runConsolidation(eligibleFiles) {
-      trace("------------------------------------------------------------");
-      trace("Step 1/4: Scanning Entity Profiles across " + eligibleFiles.length + " workbook(s)...");
-      await yieldUi();
-
-      const fileDataList = [];
-      for (let i = 0; i < eligibleFiles.length; i++) {
-        const item = eligibleFiles[i];
-        const wb = new ExcelJS.Workbook();
-        await wb.xlsx.load(item.buffer);
-
-        const ws = wb.getWorksheet("Entity Profile");
-        if (!ws) {
-          trace("  SKIPPED " + item.name + ": 'Entity Profile' sheet not found.");
-          continue;
-        }
-
-        const b3 = getCellStr(ws, 3, 2);
-        const b4 = getCellStr(ws, 4, 2);
-        const b5 = getCellStr(ws, 5, 2);
-        const b6 = getCellStr(ws, 6, 2);
-
-        let pan = b5;
-        if (!pan || pan.length !== 10) {
-          if (b6.length >= 15) pan = b6.substring(2, 12);
-        }
-        if (!pan) pan = "UNKNOWNPAN";
-
-        let name = b4;
-        if (!name || name === "-" || name === "NA") name = b3;
-        const safeName = normalizeEntityName(name);
-
-        const stateCode = b6.length >= 15 ? b6.substring(0, 2) : "00";
-        const suffix = b6.length >= 15 ? b6.substring(b6.length - 3) : "XXX";
-
-        fileDataList.push({
-          item: item,
-          PAN: pan,
-          TradeName: safeName,
-          GSTIN: b6,
-          StateCode: stateCode,
-          Suffix: suffix
-        });
-      }
-
-      if (!fileDataList.length) {
-        throw new Error("No valid Karza files with an 'Entity Profile' sheet were found.");
-      }
-
-      const entityGroups = new Map();
-      for (const f of fileDataList) {
-        const isProp = f.PAN.length === 10 && f.PAN[3].toUpperCase() === "P";
-        const key = isProp ? (f.PAN + "_" + f.TradeName.replace(/[^A-Z0-9]/g, "")) : f.PAN;
-        if (!entityGroups.has(key)) entityGroups.set(key, []);
-        entityGroups.get(key).push(f);
-      }
-
-      trace("Step 2/4: Identified " + entityGroups.size + " entity group(s).");
-
-      let eCount = 0;
-      for (const entry of entityGroups.entries()) {
-        eCount++;
-        const items = entry[1];
-        const currentPan = items[0].PAN;
-        const currentName = items[0].TradeName;
-        const distinctGstins = Array.from(new Set(items.map(function (x) { return x.GSTIN; }).filter(Boolean)));
-
-        trace("============================================================");
-        trace("Entity [" + eCount + "/" + entityGroups.size + "]: " + currentName);
-        trace("  PAN: " + currentPan + " | GSTINs Identified: " + (distinctGstins.length || items.length) + " (" + (distinctGstins.join(", ") || "N/A") + ")");
-
-        const stateCounts = {};
-        for (const it of items) {
-          stateCounts[it.StateCode] = (stateCounts[it.StateCode] || 0) + 1;
-        }
-
-        const summaryData = [];
-        const matrixData = [];
-        const panToNameMap = new Map();
-        const stateHeaders = [];
-
-        for (let fIdx = 0; fIdx < items.length; fIdx++) {
-          const it = items[fIdx];
-          const stateName = STATE_MAP[it.StateCode] || "Unknown";
-          const stHead = stateCounts[it.StateCode] > 1
-            ? (it.StateCode + "-" + stateName + "-" + it.Suffix)
-            : (it.StateCode + "-" + stateName);
-          stateHeaders.push(stHead);
-
-          progressLabel.textContent = "Extracting " + stHead + " (" + (fIdx + 1) + "/" + items.length + ")";
-          trace("  Extracting layer (" + (fIdx + 1) + "/" + items.length + "): " + stHead + " [" + it.GSTIN + "]");
-          await yieldUi();
-
-          const wb = new ExcelJS.Workbook();
-          await wb.xlsx.load(it.item.buffer);
-
-          const fileMonths = new Map();
-          const wsG = wb.getWorksheet("GSTR1 vs 3B");
-          if (wsG) {
-            const gMax = wsG.actualRowCount || 50;
-            for (let r = 4; r <= gMax + 20; r++) {
-              const m = getCellStr(wsG, r, 1);
-              if (/^[A-Za-z]{3}-\d{2}$/.test(m)) {
-                const gi1 = safeDouble(wsG, r, 2);
-                const gt1 = safeDouble(wsG, r, 3);
-                let gi3b = safeDouble(wsG, r, 4);
-                let gt3b = safeDouble(wsG, r, 5);
-
-                let fallback = false;
-                if (gt3b === 0 && gt1 > 0) { gt3b = gt1; fallback = true; }
-                if (gi3b === 0 && gi1 > 0) { gi3b = gi1; fallback = true; }
-
-                fileMonths.set(m, {
-                  GrossTaxable: gt3b,
-                  GrossInvoice: gi3b,
-                  InternalTaxableCustomer: 0,
-                  InternalInvoiceCustomer: 0,
-                  InternalTaxableSupplier: 0,
-                  InternalInvoiceSupplier: 0,
-                  IsFallback: fallback
-                });
-              }
-            }
-          }
-
-          for (const type of ["Customer", "Supplier"]) {
-            const wsM = wb.getWorksheet(type + " Wise - Monthly Data");
-            if (!wsM) continue;
-
-            const mMax = wsM.actualRowCount || 1000;
-            for (let c = 1; c <= 400; c += 9) {
-              const m = getCellStr(wsM, 2, c);
-              if (!fileMonths.has(m)) continue;
-
-              let blankStreak = 0;
-              for (let r = 4; r <= mMax + 100; r++) {
-                const serial = getCellStr(wsM, r, c);
-                let cp = getCellStr(wsM, r, c + 1);
-                const cn = getCellStr(wsM, r, c + 2);
-
-                if (!serial && !cp && !cn) {
-                  if (++blankStreak > 50) break;
-                  continue;
-                }
-                blankStreak = 0;
-
-                if (/total/i.test(serial) || /total/i.test(cp) || /total/i.test(cn)) continue;
-
-                if (!cp) cp = "UNREGISTERED";
-
-                let normalisedCn = "";
-                if (cp !== "UNREGISTERED" && cn && cn !== "-") {
-                  normalisedCn = normalizeEntityName(cn);
-                  panToNameMap.set(cp, normalisedCn);
-                }
-
-                const vt = safeDouble(wsM, r, c + 3);
-                const vi = safeDouble(wsM, r, c + 5);
-                if (vt === 0 && vi === 0) continue;
-
-                const monthObj = fileMonths.get(m);
-                if (cp === currentPan) {
-                  if (type === "Customer") {
-                    monthObj.InternalTaxableCustomer += vt;
-                    monthObj.InternalInvoiceCustomer += vi;
-                  } else {
-                    monthObj.InternalTaxableSupplier += vt;
-                    monthObj.InternalInvoiceSupplier += vi;
-                  }
-                } else {
-                  matrixData.push({
-                    Name: normalisedCn,
-                    PAN: cp,
-                    State: stHead,
-                    Month: m,
-                    Taxable: vt,
-                    Invoice: vi,
-                    Type: type
-                  });
-                }
-              }
-            }
-          }
-
-          for (const mEntry of fileMonths.entries()) {
-            const m = mEntry[0];
-            const d = mEntry[1];
-            summaryData.push({
-              Month: m, State: stHead, Type: "Customer",
-              GrossTaxable: d.GrossTaxable, GrossInvoice: d.GrossInvoice,
-              InternalTaxable: d.InternalTaxableCustomer, InternalInvoice: d.InternalInvoiceCustomer,
-              IsFallback: d.IsFallback
-            });
-            summaryData.push({
-              Month: m, State: stHead, Type: "Supplier",
-              GrossTaxable: d.GrossTaxable, GrossInvoice: d.GrossInvoice,
-              InternalTaxable: d.InternalTaxableSupplier, InternalInvoice: d.InternalInvoiceSupplier,
-              IsFallback: d.IsFallback
-            });
-          }
-        }
-
-        for (const md of matrixData) {
-          if (!md.Name || md.Name === "-") {
-            if (panToNameMap.has(md.PAN)) md.Name = panToNameMap.get(md.PAN);
-            else md.Name = md.PAN === "UNREGISTERED" ? "CONSUMER / UNREGISTERED SALES" : "UNKNOWN COUNTERPARTY";
-          }
-        }
-
-        const allMonthsSet = new Set(
-          summaryData.map(function (s) { return s.Month; })
-            .concat(matrixData.map(function (m) { return m.Month; }))
-            .filter(Boolean)
-        );
-
-        const uniqueMonths = Array.from(allMonthsSet).sort(function (a, b) {
-          const pa = parseMonthStr(a);
-          const pb = parseMonthStr(b);
-          return (pa ? pa.sortKey : 0) - (pb ? pb.sortKey : 0);
-        });
-
-        const uniqueStates = Array.from(new Set(summaryData.map(function (s) { return s.State; }))).sort(function (a, b) {
-          return a.localeCompare(b);
-        });
-
-        const fyMap = new Map();
-        for (const m of uniqueMonths) {
-          const fy = getFinancialYear(m);
-          if (!fyMap.has(fy)) fyMap.set(fy, []);
-          fyMap.get(fy).push(m);
-        }
-        const fyGroups = Array.from(fyMap.entries()).map(function (e) { return { key: e[0], months: e[1] }; });
-
-        const auditGross = summaryData.filter(function (s) { return s.Type === "Customer"; }).reduce(function (acc, s) { return acc + s.GrossTaxable; }, 0);
-        const auditInternal = summaryData.filter(function (s) { return s.Type === "Customer"; }).reduce(function (acc, s) { return acc + s.InternalTaxable; }, 0);
-        const auditNet = auditGross - auditInternal;
-
-        trace("  Step 3/4 Summary -> Gross GST Revenue: " + formatINR(auditGross) + " | Internal Sales: " + formatINR(auditInternal) + " | Net GST Revenue: " + formatINR(auditNet));
-        progressLabel.textContent = "Building 10-sheet workbook for " + currentName + "...";
-        await yieldUi();
-
-        const outputName = "CONSOLIDATED_" + currentPan + "_" + currentName + ".xlsx";
-        const outWb = await buildConsolidatedWorkbook({
-          currentPan: currentPan,
-          currentName: currentName,
-          uniqueStates: uniqueStates,
-          fyGroups: fyGroups,
-          summaryData: summaryData,
-          matrixData: matrixData
-        });
-
-        const outBuffer = await outWb.xlsx.writeBuffer();
-        consolidatedOutputs.push({
-          fileName: outputName,
-          entityName: currentName,
-          pan: currentPan,
-          gstinCount: distinctGstins.length || items.length,
-          statesText: stateHeaders.join(", "),
-          grossTaxable: auditGross,
-          netTaxable: auditNet,
-          buffer: outBuffer
-        });
-
-        trace("  Step 4/4 Workbook Ready: " + outputName);
-        await yieldUi();
-      }
-
-      renderResults();
-    }
-
-    async function buildConsolidatedWorkbook(opts) {
-      const currentPan = opts.currentPan;
-      const currentName = opts.currentName;
-      const uniqueStates = opts.uniqueStates;
-      const fyGroups = opts.fyGroups;
-      const summaryData = opts.summaryData;
-      const matrixData = opts.matrixData;
-
+    function buildPurchaseTaxableWorkbook(pan, entityName, uniqueStates, fyGroups, summaryData) {
       const outWb = new ExcelJS.Workbook();
+      const ws = outWb.addWorksheet("Tax. Value - Internal Purchases", {
+        views: [{ state: "frozen", ySplit: 1 }],
+        properties: { outlineProperties: { summaryBelow: false } }
+      });
 
       const slatePrimary = "FF0F172A";
       const slateAccent = "FF1E293B";
       const lightHighlight = "FFF8FAFC";
-      const lightRowFill = "FFF1F5F9";
-      const lightBorder = "FFE2E8F0";
-      const linkColor = "FF0284C7";
+      const lightBorder = { style: "thin", color: { argb: "FFE2E8F0" } };
+      const accentBorder = { style: "thin", color: { argb: slateAccent } };
       const fallbackFill = "FFFEF3C7";
 
-      const thinLightBorder = { style: "thin", color: { argb: lightBorder } };
-      const thinAccentBorder = { style: "thin", color: { argb: slateAccent } };
-
-      // 1. Index
-      const wsIndex = outWb.addWorksheet("Index");
-      wsIndex.getCell("A1").value = "Consolidated GST Karza";
-      wsIndex.getCell("A1").font = { bold: true, size: 16, color: { argb: slatePrimary } };
-
-      wsIndex.getCell("A3").value = "Entity Name:";
-      wsIndex.getCell("A3").font = { bold: true, color: { argb: slateAccent } };
-      wsIndex.getCell("A3").border = { top: thinLightBorder, left: thinLightBorder };
-
-      wsIndex.getCell("B3").value = currentName;
-      wsIndex.getCell("B3").font = { bold: true };
-      wsIndex.getCell("B3").border = { top: thinLightBorder, right: thinLightBorder };
-
-      wsIndex.getCell("A4").value = "PAN:";
-      wsIndex.getCell("A4").font = { bold: true, color: { argb: slateAccent } };
-      wsIndex.getCell("A4").border = { bottom: thinLightBorder, left: thinLightBorder };
-
-      wsIndex.getCell("B4").value = currentPan;
-      wsIndex.getCell("B4").border = { bottom: thinLightBorder, right: thinLightBorder };
-
-      wsIndex.getCell("A6").value = "Table of Contents";
-      wsIndex.getCell("A6").font = { bold: true, size: 13, color: { argb: slatePrimary } };
-
-      ["S.No", "Sheet Name", "Description"].forEach(function (h, i) {
-        const c = wsIndex.getCell(7, i + 1);
-        c.value = h;
-        c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
-        c.alignment = { horizontal: "center", vertical: "middle" };
-      });
-
-      let indexRow = 8;
-      let sheetCount = 1;
-
-      function addToIndex(sheetName, description) {
-        const c1 = wsIndex.getCell(indexRow, 1);
-        c1.value = sheetCount;
-        c1.alignment = { horizontal: "center" };
-
-        const c2 = wsIndex.getCell(indexRow, 2);
-        c2.value = { text: sheetName, hyperlink: "#'" + sheetName + "'!A1" };
-        c2.font = { color: { argb: linkColor }, underline: true, bold: true };
-
-        const c3 = wsIndex.getCell(indexRow, 3);
-        c3.value = description;
-
-        wsIndex.getRow(indexRow).height = 20;
-        for (let col = 1; col <= 3; col++) {
-          wsIndex.getCell(indexRow, col).border = { bottom: thinLightBorder };
-        }
-        indexRow++;
-        sheetCount++;
-      }
-
-      // 2-5. Internal Sales & Purchases
-      const netConfigs = [
-        { sheetName: "Tax. Value - Internal Sales", typeTarget: "Customer", isTaxable: true, labels: ["Gross Revenue - Taxable Value", "Internal Sales - Taxable Value", "Net Revenue - Taxable Value"] },
-        { sheetName: "Inv. Value - Internal Sales", typeTarget: "Customer", isTaxable: false, labels: ["Gross Revenue - Invoice Value", "Internal Sales - Invoice Value", "Net Revenue - Invoice Value"] },
-        { sheetName: "Tax. Value - Internal Purchases", typeTarget: "Supplier", isTaxable: true, labels: ["Gross Purchases - Taxable Value", "Internal Purchases - Taxable Value", "Net Purchases - Taxable Value"] },
-        { sheetName: "Inv. Value - Internal Purchases", typeTarget: "Supplier", isTaxable: false, labels: ["Gross Purchases - Invoice Value", "Internal Purchases - Invoice Value", "Net Purchases - Invoice Value"] }
+      const blocks = [
+        { key: "Gross", label: "Gross Purchases - Taxable Value" },
+        { key: "Internal", label: "Internal Purchases - Taxable Value" },
+        { key: "Net", label: "Net Purchases - Taxable Value" }
       ];
 
-      for (const cfg of netConfigs) {
-        const ws = outWb.addWorksheet(cfg.sheetName, {
-          views: [{ state: "frozen", ySplit: 1 }],
-          properties: { outlineProperties: { summaryBelow: false } }
+      let rowTracker = 1;
+      for (const block of blocks) {
+        const titleCell = ws.getCell(rowTracker, 1);
+        titleCell.value = block.label;
+        titleCell.font = { bold: true, size: 12, color: { argb: slatePrimary } };
+        ws.getRow(rowTracker).height = 24;
+
+        const headerRow = rowTracker + 1;
+        ws.getRow(headerRow).height = 22;
+        const headers = ["Financial Year / Month", ...uniqueStates, "Total"];
+        headers.forEach((h, idx) => {
+          const c = ws.getCell(headerRow, idx + 1);
+          c.value = h;
+          c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
         });
-        addToIndex(cfg.sheetName, "Monthly Summary Matrix - " + cfg.labels[2].replace("Net Revenue - ", "").replace("Net Purchases - ", ""));
 
-        let rowTracker = 1;
-        for (const block of ["Gross", "Internal", "Net"]) {
-          const headerLabel = block === "Gross" ? cfg.labels[0] : block === "Internal" ? cfg.labels[1] : cfg.labels[2];
-
-          const titleCell = ws.getCell(rowTracker, 1);
-          titleCell.value = headerLabel;
-          titleCell.font = { bold: true, size: 12, color: { argb: slatePrimary } };
-          ws.getRow(rowTracker).height = 24;
-
-          const tableHeaderRow = rowTracker + 1;
-          ws.getRow(tableHeaderRow).height = 22;
-
-          const headers = ["Financial Year / Month"].concat(uniqueStates).concat(["Total"]);
-          headers.forEach(function (h, idx) {
-            const cell = ws.getCell(tableHeaderRow, idx + 1);
-            cell.value = h;
-            cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
-            cell.alignment = { vertical: "middle" };
-          });
-
-          const maxColIdx = headers.length;
-          let dataRow = rowTracker + 2;
-
-          for (const fy of fyGroups) {
-            const fyRow = dataRow;
-            const fyCell = ws.getCell(fyRow, 1);
-            fyCell.value = fy.key;
-            fyCell.font = { bold: true, color: { argb: slatePrimary } };
-            ws.getRow(fyRow).height = 20;
-            for (let c = 1; c <= maxColIdx; c++) {
-              ws.getCell(fyRow, c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightHighlight } };
-            }
-            dataRow++;
-            const startGroupRow = dataRow;
-
-            for (const m of fy.months) {
-              const mCell = ws.getCell(dataRow, 1);
-              mCell.value = m;
-              mCell.numFmt = "@";
-              const rowObj = ws.getRow(dataRow);
-              rowObj.height = 18;
-              rowObj.outlineLevel = 1;
-
-              let colIdx = 2;
-              let rowContainsFallback = false;
-
-              for (const st of uniqueStates) {
-                const matches = summaryData.filter(function (s) { return s.Month === m && s.State === st && s.Type === cfg.typeTarget; });
-                let cellValue = 0;
-
-                if (matches.length > 0) {
-                  if (block === "Gross") cellValue = matches.reduce(function (a, s) { return a + (cfg.isTaxable ? s.GrossTaxable : s.GrossInvoice); }, 0);
-                  else if (block === "Internal") cellValue = matches.reduce(function (a, s) { return a + (cfg.isTaxable ? s.InternalTaxable : s.InternalInvoice); }, 0);
-                  else cellValue = matches.reduce(function (a, s) { return a + (cfg.isTaxable ? (s.GrossTaxable - s.InternalTaxable) : (s.GrossInvoice - s.InternalInvoice)); }, 0);
-
-                  if (matches.some(function (s) { return s.IsFallback; })) rowContainsFallback = true;
-                }
-
-                const targetCell = ws.getCell(dataRow, colIdx++);
-                targetCell.value = cellValue;
-                targetCell.numFmt = "#,##0.00";
-
-                if (rowContainsFallback && block !== "Internal" && cellValue > 0) {
-                  targetCell.font = { italic: true };
-                  targetCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fallbackFill } };
-                }
-              }
-
-              const totalCell = ws.getCell(dataRow, colIdx);
-              totalCell.value = { formula: "SUM(B" + dataRow + ":" + getColLetter(colIdx - 1) + dataRow + ")" };
-              totalCell.font = { bold: true };
-              totalCell.numFmt = "#,##0.00";
-
-              for (let c = 1; c <= colIdx; c++) {
-                ws.getCell(dataRow, c).border = { bottom: thinLightBorder };
-              }
-              dataRow++;
-            }
-
-            if (dataRow > startGroupRow) {
-              for (let c = 2; c <= maxColIdx; c++) {
-                const sumCell = ws.getCell(fyRow, c);
-                sumCell.value = { formula: "SUM(" + getColLetter(c) + startGroupRow + ":" + getColLetter(c) + (dataRow - 1) + ")" };
-                sumCell.font = { bold: true, color: { argb: slatePrimary } };
-                sumCell.numFmt = "#,##0.00";
-              }
-              for (let c = 1; c <= maxColIdx; c++) {
-                ws.getCell(fyRow, c).border = { bottom: thinAccentBorder };
-              }
-            }
-          }
-          rowTracker = dataRow + 2;
-        }
-
-        autoFitColumns(ws);
-      }
-
-      // 6-9. Detailed Customer & Supplier Subledgers
-      const matrixConfigs = [
-        { sheetName: "Detailed_Customer_Taxable", typeTarget: "Customer", valTarget: "T" },
-        { sheetName: "Detailed_Customer_Invoice", typeTarget: "Customer", valTarget: "I" },
-        { sheetName: "Detailed_Supplier_Taxable", typeTarget: "Supplier", valTarget: "T" },
-        { sheetName: "Detailed_Supplier_Invoice", typeTarget: "Supplier", valTarget: "I" }
-      ];
-
-      for (const mCfg of matrixConfigs) {
-        const ws = outWb.addWorksheet(mCfg.sheetName, {
-          views: [{ state: "frozen", xSplit: 2 }],
-          properties: { outlineProperties: { summaryBelow: false, summaryRight: true } }
-        });
-        addToIndex(mCfg.sheetName, "Detailed Party-wise Subledger Transaction Array (" + mCfg.typeTarget + ")");
-
-        ws.getCell(1, 1).value = "Financial Year";
-        ws.getCell(1, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-        ws.getCell(2, 1).value = "Party / State";
-        ws.getCell(2, 1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-        ws.getCell(2, 2).value = "PAN";
-        ws.getCell(2, 2).font = { bold: true, color: { argb: "FFFFFFFF" } };
-        ws.getRow(1).height = 22;
-        ws.getRow(2).height = 22;
-
-        let colIdx = 3;
-        const fyTotalCols = [];
+        const maxColIdx = headers.length;
+        let dataRow = rowTracker + 2;
 
         for (const fy of fyGroups) {
-          const startCol = colIdx;
-          for (const m of fy.months) {
-            const mHead = ws.getCell(2, colIdx);
-            mHead.value = m;
-            mHead.font = { bold: true, color: { argb: "FFFFFFFF" } };
-            mHead.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
-            ws.getColumn(colIdx).outlineLevel = 1;
-            colIdx++;
+          const fyRow = dataRow;
+          ws.getCell(fyRow, 1).value = fy.key;
+          ws.getCell(fyRow, 1).font = { bold: true, color: { argb: slatePrimary } };
+          ws.getRow(fyRow).height = 20;
+          for (let c = 1; c <= maxColIdx; c++) {
+            ws.getCell(fyRow, c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightHighlight } };
           }
-
-          const fyTotalCell = ws.getCell(2, colIdx);
-          fyTotalCell.value = fy.key + " Total";
-          fyTotalCell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-          fyTotalCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slateAccent } };
-
-          ws.mergeCells(1, startCol, 1, colIdx);
-          const fyBanner = ws.getCell(1, startCol);
-          fyBanner.value = fy.key;
-          fyBanner.font = { bold: true, color: { argb: "FFFFFFFF" } };
-          fyBanner.alignment = { horizontal: "center", vertical: "middle" };
-          fyBanner.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
-
-          fyTotalCols.push(getColLetter(colIdx));
-          colIdx++;
-        }
-
-        ws.mergeCells(1, colIdx, 2, colIdx);
-        const grandHeader = ws.getCell(1, colIdx);
-        grandHeader.value = "Grand Total";
-        grandHeader.font = { bold: true, color: { argb: "FFFFFFFF" } };
-        grandHeader.alignment = { horizontal: "center", vertical: "middle" };
-        grandHeader.fill = { type: "pattern", pattern: "solid", fgColor: { argb: slatePrimary } };
-
-        const maxMatrixCol = colIdx;
-
-        const filtered = matrixData.filter(function (m) { return m.Type === mCfg.typeTarget; });
-        const panGroupsMap = new Map();
-        for (const rec of filtered) {
-          if (!panGroupsMap.has(rec.PAN)) panGroupsMap.set(rec.PAN, []);
-          panGroupsMap.get(rec.PAN).push(rec);
-        }
-
-        const sortedPanGroups = Array.from(panGroupsMap.entries()).sort(function (a, b) {
-          const sumA = a[1].reduce(function (acc, r) { return acc + (mCfg.valTarget === "T" ? r.Taxable : r.Invoice); }, 0);
-          const sumB = b[1].reduce(function (acc, r) { return acc + (mCfg.valTarget === "T" ? r.Taxable : r.Invoice); }, 0);
-          return sumB - sumA;
-        });
-
-        let dataRow = 3;
-        for (const pEntry of sortedPanGroups) {
-          const panKey = pEntry[0];
-          const panRecords = pEntry[1];
-          const firstPartyName = panRecords[0].Name;
-
-          const pNameCell = ws.getCell(dataRow, 1);
-          pNameCell.value = firstPartyName;
-          pNameCell.font = { bold: true };
-          pNameCell.numFmt = "@";
-
-          const pPanCell = ws.getCell(dataRow, 2);
-          pPanCell.value = panKey;
-          pPanCell.font = { bold: true };
-          pPanCell.numFmt = "@";
-
-          ws.getRow(dataRow).height = 20;
-          for (let c = 1; c <= maxMatrixCol; c++) {
-            const cell = ws.getCell(dataRow, c);
-            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightRowFill } };
-            cell.border = { bottom: thinAccentBorder };
-          }
-
-          let cIdx = 3;
-          for (const fy of fyGroups) {
-            const startCol = cIdx;
-            for (const m of fy.months) {
-              const v = panRecords.filter(function (g) { return g.Month === m; }).reduce(function (acc, g) { return acc + (mCfg.valTarget === "T" ? g.Taxable : g.Invoice); }, 0);
-              if (v > 0) {
-                const valCell = ws.getCell(dataRow, cIdx);
-                valCell.value = v;
-                valCell.numFmt = "#,##0.00";
-              }
-              cIdx++;
-            }
-            const subTotalCell = ws.getCell(dataRow, cIdx);
-            subTotalCell.value = { formula: "SUM(" + getColLetter(startCol) + dataRow + ":" + getColLetter(cIdx - 1) + dataRow + ")" };
-            subTotalCell.font = { bold: true };
-            subTotalCell.numFmt = "#,##0.00";
-            cIdx++;
-          }
-
-          const grandTotalCell = ws.getCell(dataRow, cIdx);
-          grandTotalCell.value = { formula: fyTotalCols.length ? fyTotalCols.map(function (c) { return c + dataRow; }).join("+") : "0" };
-          grandTotalCell.font = { bold: true };
-          grandTotalCell.numFmt = "#,##0.00";
-
           dataRow++;
+          const startGroupRow = dataRow;
 
-          const stateMapForPan = new Map();
-          for (const rec of panRecords) {
-            if (!stateMapForPan.has(rec.State)) stateMapForPan.set(rec.State, []);
-            stateMapForPan.get(rec.State).push(rec);
-          }
+          for (const m of fy.months) {
+            const mCell = ws.getCell(dataRow, 1);
+            mCell.value = m;
+            mCell.numFmt = "@";
+            const rowObj = ws.getRow(dataRow);
+            rowObj.height = 18;
+            rowObj.outlineLevel = 1;
 
-          for (const stEntry of stateMapForPan.entries()) {
-            const stKey = stEntry[0];
-            const stRecords = stEntry[1];
-            const stCell = ws.getCell(dataRow, 1);
-            stCell.value = "   \u00BB " + stKey;
-            stCell.font = { italic: true };
-            stCell.numFmt = "@";
+            let colIdx = 2;
+            let rowFallback = false;
 
-            const subRowObj = ws.getRow(dataRow);
-            subRowObj.height = 18;
-            subRowObj.outlineLevel = 1;
-
-            let scIdx = 3;
-            for (const fy of fyGroups) {
-              const startCol = scIdx;
-              for (const m of fy.months) {
-                const v = stRecords.filter(function (g) { return g.Month === m; }).reduce(function (acc, g) { return acc + (mCfg.valTarget === "T" ? g.Taxable : g.Invoice); }, 0);
-                if (v > 0) {
-                  const vCell = ws.getCell(dataRow, scIdx);
-                  vCell.value = v;
-                  vCell.numFmt = "#,##0.00";
-                }
-                scIdx++;
+            for (const st of uniqueStates) {
+              const matches = summaryData.filter(s => s.Month === m && s.State === st);
+              let val = 0;
+              if (matches.length > 0) {
+                if (block.key === "Gross") val = matches.reduce((a, s) => a + s.GrossTaxable, 0);
+                else if (block.key === "Internal") val = matches.reduce((a, s) => a + s.InternalTaxable, 0);
+                else val = matches.reduce((a, s) => a + (s.GrossTaxable - s.InternalTaxable), 0);
+                if (matches.some(s => s.IsFallback)) rowFallback = true;
               }
-              const nestedSub = ws.getCell(dataRow, scIdx);
-              nestedSub.value = { formula: "SUM(" + getColLetter(startCol) + dataRow + ":" + getColLetter(scIdx - 1) + dataRow + ")" };
-              nestedSub.font = { bold: true };
-              nestedSub.numFmt = "#,##0.00";
-              scIdx++;
+
+              const target = ws.getCell(dataRow, colIdx++);
+              target.value = val;
+              target.numFmt = "#,##0.00";
+              if (rowFallback && block.key !== "Internal" && val > 0) {
+                target.font = { italic: true };
+                target.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fallbackFill } };
+              }
             }
 
-            const stGrand = ws.getCell(dataRow, scIdx);
-            stGrand.value = { formula: fyTotalCols.length ? fyTotalCols.map(function (c) { return c + dataRow; }).join("+") : "0" };
-            stGrand.font = { bold: true };
-            stGrand.numFmt = "#,##0.00";
+            const tot = ws.getCell(dataRow, colIdx);
+            tot.value = { formula: `SUM(B${dataRow}:${getColLetter(colIdx - 1)}${dataRow})` };
+            tot.font = { bold: true };
+            tot.numFmt = "#,##0.00";
 
-            for (let c = 1; c <= maxMatrixCol; c++) {
-              ws.getCell(dataRow, c).border = { bottom: thinLightBorder };
-            }
+            for (let c = 1; c <= colIdx; c++) ws.getCell(dataRow, c).border = { bottom: lightBorder };
             dataRow++;
           }
+
+          if (dataRow > startGroupRow) {
+            for (let c = 2; c <= maxColIdx; c++) {
+              const sumCell = ws.getCell(fyRow, c);
+              sumCell.value = { formula: `SUM(${getColLetter(c)}${startGroupRow}:${getColLetter(c)}${dataRow - 1})` };
+              sumCell.font = { bold: true, color: { argb: slatePrimary } };
+              sumCell.numFmt = "#,##0.00";
+            }
+            for (let c = 1; c <= maxColIdx; c++) ws.getCell(fyRow, c).border = { bottom: accentBorder };
+          }
         }
-
-        autoFitColumns(ws);
+        rowTracker = dataRow + 2;
       }
 
-      // 10. Audit_Glossary (Related Party row removed)
-      const wsGlossary = outWb.addWorksheet("Audit_Glossary");
-      addToIndex("Audit_Glossary", "Reporting Ledger Color Key & System Glossary");
-      autoFitColumns(wsIndex);
-
-      wsGlossary.getCell("A1").value = "Reporting Ledger Color Key";
-      wsGlossary.getCell("A1").font = { bold: true, size: 14, color: { argb: slatePrimary } };
-      wsGlossary.getRow(1).height = 24;
-
-      wsGlossary.getCell("A3").fill = { type: "pattern", pattern: "solid", fgColor: { argb: lightRowFill } };
-      wsGlossary.getCell("A3").border = { top: thinAccentBorder, bottom: thinAccentBorder, left: thinAccentBorder, right: thinAccentBorder };
-      wsGlossary.getCell("A3").alignment = { horizontal: "center" };
-      wsGlossary.getCell("B3").value = "Third-Party Verified Corporate Operational Vectors";
-
-      wsGlossary.getCell("A4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: fallbackFill } };
-      wsGlossary.getCell("A4").font = { italic: true };
-      wsGlossary.getCell("A4").border = { top: thinAccentBorder, bottom: thinAccentBorder, left: thinAccentBorder, right: thinAccentBorder };
-      wsGlossary.getCell("A4").alignment = { horizontal: "center" };
-      wsGlossary.getCell("B4").value = "GSTR1 Operational Fallback Values (Triggered when explicit GSTR3B data is missing or filed as 0)";
-
-      autoFitColumns(wsGlossary);
+      ws.columns.forEach(col => { col.width = 22; });
       return outWb;
-    }
-
-    function renderResults() {
-      resultsCard.style.display = "block";
-      resultsTableBody.innerHTML = "";
-
-      const totalGstins = consolidatedOutputs.reduce(function (acc, o) { return acc + o.gstinCount; }, 0);
-      const totalGross = consolidatedOutputs.reduce(function (acc, o) { return acc + o.grossTaxable; }, 0);
-      const totalNet = consolidatedOutputs.reduce(function (acc, o) { return acc + o.netTaxable; }, 0);
-
-      document.getElementById("kpiEntities").textContent = consolidatedOutputs.length;
-      document.getElementById("kpiGstins").textContent = totalGstins;
-      document.getElementById("kpiGross").textContent = formatINR(totalGross);
-      document.getElementById("kpiNet").textContent = formatINR(totalNet);
-
-      btnDownloadZip.style.display = consolidatedOutputs.length > 1 ? "inline-block" : "none";
-
-      for (const out of consolidatedOutputs) {
-        const tr = document.createElement("tr");
-        tr.innerHTML =
-          "<td><strong>" + escapeHtml(out.entityName) + "</strong></td>" +
-          "<td><code>" + escapeHtml(out.pan) + "</code></td>" +
-          "<td><strong>" + out.gstinCount + "</strong> <span style=\"color:#64748b; font-size:0.78rem;\">(" + escapeHtml(out.statesText) + ")</span></td>" +
-          "<td>" + formatINR(out.grossTaxable) + "</td>" +
-          "<td>" + formatINR(out.netTaxable) + "</td>" +
-          "<td><button class=\"btn\" type=\"button\">Download .xlsx</button></td>";
-        tr.querySelector("button").addEventListener("click", function () {
-          triggerDownload(out.fileName, out.buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        });
-        resultsTableBody.appendChild(tr);
-      }
-    }
-
-    btnDownloadZip.addEventListener("click", async function () {
-      if (!consolidatedOutputs.length) return;
-      const zip = new JSZip();
-      for (const out of consolidatedOutputs) {
-        zip.file(out.fileName, out.buffer);
-      }
-      const zipBuf = await zip.generateAsync({ type: "arraybuffer" });
-      const stamp = new Date().toISOString().slice(0, 10);
-      triggerDownload("Karza_Consolidated_" + stamp + ".zip", zipBuf, "application/zip");
-    });
-
-    function triggerDownload(fileName, arrayBuffer, mimeType) {
-      const blob = new Blob([arrayBuffer], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
     }
   </script>
 </body>
